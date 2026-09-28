@@ -27,7 +27,7 @@ describe("no-heading-colon-label", () => {
   it("許可プレフィックスの後に続く追加のコロンは検出する", async () => {
     const messages = await lint(rule, "## next.config.js: 設定変更: 詳細\n");
     expect(messages).toHaveLength(1);
-    expect(messages[0]?.column).toBe(25);
+    expect(messages[0]?.column).toBe(24);
   });
 
   it("リンクの URL に含まれるコロンは検出しない", async () => {
@@ -38,6 +38,12 @@ describe("no-heading-colon-label", () => {
   it("インラインコード内のコロンは検出しない", async () => {
     const messages = await lint(rule, "## `npm run build:prod` を実行する\n");
     expect(messages).toHaveLength(0);
+  });
+
+  it("インラインコードやリンクより後ろのコロンも正しい位置で報告する", async () => {
+    const messages = await lint(rule, "## `npm run build:prod` の結果：成功\n");
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.column).toBe(28);
   });
 
   it("本文中のコロンは検出しない", async () => {

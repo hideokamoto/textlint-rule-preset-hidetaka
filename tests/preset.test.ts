@@ -18,6 +18,8 @@ describe("preset の構造", () => {
 });
 
 // ビルド済みの lib/ を、利用者と同じく node_modules 経由で textlint CLI から読み込めるかを検査する。
+// textlint は既定で自身（@textlint/config-loader）の位置からモジュールを解決するため、
+// --rules-base-directory で一時ディレクトリの node_modules を解決の起点に指定する。
 describe("textlint CLI から preset として読み込める", () => {
   const repoRoot = path.resolve(__dirname, "..");
   const textlintBin = path.join(repoRoot, "node_modules/.bin/textlint");
@@ -35,7 +37,11 @@ describe("textlint CLI から preset として読み込める", () => {
     const file = path.join(workDir, "sample.md");
     fs.writeFileSync(file, markdown);
     try {
-      execFileSync(textlintBin, ["--format", "json", file], { cwd: workDir, encoding: "utf8" });
+      execFileSync(
+        textlintBin,
+        ["--rules-base-directory", path.join(workDir, "node_modules"), "--format", "json", file],
+        { cwd: workDir, encoding: "utf8" },
+      );
       return [];
     } catch (error) {
       const stdout = (error as { stdout: string }).stdout;
@@ -44,14 +50,10 @@ describe("textlint CLI から preset として読み込める", () => {
     }
   }
 
-  it("各ルールが preset 名つきの ruleId で報告される", () => {
+  it("各ルールが「hidetaka/ルール名」の ruleId で報告される", () => {
     const ruleIds = lintWithCli("# 注意: 見出し\n\nAです。Bです。Cです。便利ですね。\n");
     expect(ruleIds.sort()).toEqual(
-      [
-        "preset-hidetaka/no-casual-ending",
-        "preset-hidetaka/no-consecutive-same-ending",
-        "preset-hidetaka/no-heading-colon-label",
-      ].sort(),
+      ["hidetaka/no-casual-ending", "hidetaka/no-consecutive-same-ending", "hidetaka/no-heading-colon-label"].sort(),
     );
   });
 
@@ -60,7 +62,7 @@ describe("textlint CLI から preset として読み込める", () => {
       path.join(workDir, ".textlintrc.json"),
       JSON.stringify({ rules: { "preset-hidetaka": { "no-casual-ending": false } } }),
     );
-    const ruleIds = lintWithCli("これは便利ですね。\n");
-    expect(ruleIds).toEqual([]);
+    const ruleIds = lintWithCli("# 注意: 見出し\n\nこれは便利ですね。\n");
+    expect(ruleIds).toEqual(["hidetaka/no-heading-colon-label"]);
   });
 });
