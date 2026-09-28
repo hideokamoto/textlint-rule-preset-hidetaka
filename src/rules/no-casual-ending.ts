@@ -11,24 +11,36 @@ import { RuleHelper } from "textlint-rule-helper";
 const CASUAL_ENDINGS = ["ですね", "ですよね", "だったんです", "なんですよ"];
 
 // 文中に埋め込まれた引用・言い回し（例:「〜ですねという感じ」）まで誤検出しないよう、
-// 一致箇所の直後が文末の句読点か文字列の終端の場合だけ「文末表現」として扱う。
+// 一致箇所の直後が文末の句読点・改行・文書の終端の場合だけ「文末表現」として扱う。
 const SENTENCE_END_CHARS = ["。", "！", "？", "\n"];
+// 一致箇所が Str ノードの末尾にある場合、文書全体で次に来る文字を見て文末かどうかを決める。
+// 強調・打ち消し線の閉じ記号（「**便利ですね**。」の「**」）は読み飛ばす。
+const INLINE_CLOSERS = /^[*_~]+/;
+const FOLLOWING_LOOKAHEAD = 8;
 
 type CasualEnding = { matched: string; index: number };
 
-/** text の endIndex の位置が文末（句読点・改行・文字列の終端）かどうかを返す。 */
-function isSentenceEnd(text: string, endIndex: number): boolean {
-  return endIndex >= text.length || SENTENCE_END_CHARS.includes(text.charAt(endIndex));
+/**
+ * text の endIndex の位置が文末かどうかを返す。
+ * endIndex が text の末尾に達したときは、following（Str ノードの後に続く文書の残り）で判定する。
+ * リンク・インラインコードなどが続く場合は文が続いているので文末ではない。
+ */
+function isSentenceEnd(text: string, endIndex: number, following: string): boolean {
+  if (endIndex < text.length) {
+    return SENTENCE_END_CHARS.includes(text.charAt(endIndex));
+  }
+  const rest = following.replace(INLINE_CLOSERS, "");
+  return rest.length === 0 || SENTENCE_END_CHARS.includes(rest.charAt(0));
 }
 
 /** text に含まれる、文末に置かれた話し言葉的な表現を出現順に返す。 */
-function findCasualEndings(text: string): CasualEnding[] {
+function findCasualEndings(text: string, following: string): CasualEnding[] {
   const results: CasualEnding[] = [];
   for (const ending of CASUAL_ENDINGS) {
     let index = text.indexOf(ending);
     while (index !== -1) {
       const endIndex = index + ending.length;
-      if (isSentenceEnd(text, endIndex)) {
+      if (isSentenceEnd(text, endIndex, following)) {
         results.push({ matched: ending, index });
       }
       index = text.indexOf(ending, endIndex);
@@ -46,7 +58,9 @@ const reporter: TextlintRuleReporter = (context) => {
       if (helper.isChildNode(node, [Syntax.Link, Syntax.Image, Syntax.BlockQuote, Syntax.Code])) {
         return;
       }
-      for (const { matched, index } of findCasualEndings(getSource(node))) {
+      // 判定には閉じ記号の後の 1 文字があれば足りるため、直後の数文字だけを切り出す。
+      const following = getSource().slice(node.range[1], node.range[1] + FOLLOWING_LOOKAHEAD);
+      for (const { matched, index } of findCasualEndings(getSource(node), following)) {
         report(
           node,
           new RuleError(`話し言葉的な文末表現「${matched}」が使われています。「です・ます」調に統一してください。`, {

@@ -46,6 +46,28 @@ describe("no-heading-colon-label", () => {
     expect(messages[0]?.column).toBe(28);
   });
 
+  // 空白区切りの英小文字の並びは、コマンド（npm run build）とラベル（step one）を字面で区別できない。
+  // そのため空白を含む前置きは許可せず、コマンドはインラインコードで囲んでもらう。
+  it("空白を含む前置き（npm run build:）はラベルとして検出する", async () => {
+    const messages = await lint(rule, "## npm run build: 本番ビルド\n");
+    expect(messages).toHaveLength(1);
+  });
+
+  it("コロンまでインラインコードで囲んだコマンドは検出しない", async () => {
+    const messages = await lint(rule, "## `npm run build:` 本番ビルド\n");
+    expect(messages).toHaveLength(0);
+  });
+
+  it("インラインコードの直後に置いたコロンはラベルとして検出する", async () => {
+    const messages = await lint(rule, "## `npm run build`: 本番ビルド\n");
+    expect(messages).toHaveLength(1);
+  });
+
+  it("英小文字の単語を並べたラベル（step one:）は検出する", async () => {
+    const messages = await lint(rule, "## step one: setup\n");
+    expect(messages).toHaveLength(1);
+  });
+
   it("本文中のコロンは検出しない", async () => {
     const messages = await lint(rule, "注意: これは本文です。\n");
     expect(messages).toHaveLength(0);

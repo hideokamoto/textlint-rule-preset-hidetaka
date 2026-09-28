@@ -35,6 +35,31 @@ describe("no-casual-ending", () => {
     expect(messages).toHaveLength(0);
   });
 
+  it("リンクに続いて文が続く「ですね」は検出しない", async () => {
+    const messages = await lint(rule, "これは便利ですね[という話](https://example.com)です。\n");
+    expect(messages).toHaveLength(0);
+  });
+
+  it("インラインコードに続いて文が続く「ですね」は検出しない", async () => {
+    const messages = await lint(rule, "これは便利ですね`foo`です。\n");
+    expect(messages).toHaveLength(0);
+  });
+
+  it("強調の中で終わっても、強調の後に文が続く「ですね」は検出しない", async () => {
+    const messages = await lint(rule, "これは**便利ですね**という話です。\n");
+    expect(messages).toHaveLength(0);
+  });
+
+  it("強調の中で終わり、強調の後が句点なら検出する", async () => {
+    const messages = await lint(rule, "これは**便利ですね**。\n");
+    expect(messages).toHaveLength(1);
+  });
+
+  it("リンクの直後が句点なら、リンク前の「ですね」は文末ではない", async () => {
+    const messages = await lint(rule, "これは便利ですね[注](https://example.com)。\n");
+    expect(messages).toHaveLength(0);
+  });
+
   it("引用ブロック内の「ですね」は検出しない", async () => {
     const messages = await lint(rule, "> これは便利ですね。\n");
     expect(messages).toHaveLength(0);
