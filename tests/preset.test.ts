@@ -44,9 +44,21 @@ describe("textlint CLI から preset として読み込める", () => {
       );
       return [];
     } catch (error) {
-      const stdout = (error as { stdout: string }).stdout;
-      const [result] = JSON.parse(stdout) as [{ messages: { ruleId: string }[] }];
-      return result.messages.map((message) => message.ruleId);
+      // textlint は指摘があると終了コード 1 を返す。ただし preset が見つからない場合も
+      // 「No rules found」をテキストで出力して 1 で終了する（textlint 15.8.0 で確認）。
+      // 1 以外の終了コードや JSON にならない出力は、textlint 自身の診断を隠さないよう stderr と stdout ごと投げ直す。
+      const { status, stdout, stderr } = error as { status: number | null; stdout: string; stderr: string };
+      const diagnostic = `status=${status}\nstderr:\n${stderr}\nstdout:\n${stdout}`;
+      if (status !== 1) {
+        throw new Error(`textlint が異常終了しました\n${diagnostic}`);
+      }
+      let results: { messages: { ruleId: string }[] }[];
+      try {
+        results = JSON.parse(stdout);
+      } catch {
+        throw new Error(`textlint の出力を JSON として解釈できませんでした\n${diagnostic}`);
+      }
+      return results.flatMap((result) => result.messages.map((message) => message.ruleId));
     }
   }
 

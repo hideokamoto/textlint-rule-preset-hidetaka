@@ -16,10 +16,12 @@ const SENTENCE_END_CHARS = ["。", "！", "？", "\n"];
 
 type CasualEnding = { matched: string; index: number };
 
+/** text の endIndex の位置が文末（句読点・改行・文字列の終端）かどうかを返す。 */
 function isSentenceEnd(text: string, endIndex: number): boolean {
   return endIndex >= text.length || SENTENCE_END_CHARS.includes(text.charAt(endIndex));
 }
 
+/** text に含まれる、文末に置かれた話し言葉的な表現を出現順に返す。 */
 function findCasualEndings(text: string): CasualEnding[] {
   const results: CasualEnding[] = [];
   for (const ending of CASUAL_ENDINGS) {
@@ -35,6 +37,7 @@ function findCasualEndings(text: string): CasualEnding[] {
   return results.sort((a, b) => a.index - b.index);
 }
 
+/** 本文の Str ノードを検査する。リンク・画像・引用・コードの中は対象外。 */
 const reporter: TextlintRuleReporter = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   const helper = new RuleHelper(context);

@@ -25,6 +25,7 @@ const CLOSERS_ONLY = /^[\s）)」』】"*_]+$/;
 
 type Sentence = { text: string; terminated: boolean };
 
+/** 文の末尾から比較用の文末表現を取り出す。敬体の文末でなければ null。 */
 function sentenceEnding(sentence: string): string | null {
   return sentence.replace(TRAILING_CLOSERS, "").match(ENDING_PATTERN)?.[0] ?? null;
 }
@@ -52,10 +53,12 @@ function splitSentences(text: string): Sentence[] {
   return sentences.filter((sentence) => sentence.text.trim().length > 0);
 }
 
+/** 子ノードを持つノードかどうかを判定する型ガード。 */
 function isParentNode(node: TxtNode): node is TxtParentNode {
   return Array.isArray((node as TxtParentNode).children);
 }
 
+/** Document 全体を先頭から走査し、見出し単位で文末の連続を数える。 */
 const reporter: TextlintRuleReporter = (context) => {
   const { Syntax, RuleError, report, getSource } = context;
 

@@ -15,10 +15,14 @@ const ALLOWED_PREFIX = /^[a-z0-9._-]+:/;
 
 type Violation = { index: number; matched: string };
 
-// 許可されたプレフィックス（コマンドや slug）をスキップした後も、
-// 残りのテキストに含まれる追加のコロンを見逃さないよう繰り返しチェックする。
-// 例: "next.config.js: 設定: 詳細" -> 1つ目のコロンは許可されるが、
-// 2つ目の「設定: 詳細」部分のコロンは違反として検出する。
+/**
+ * 見出しテキストから、最初の違反コロンの位置を返す。違反がなければ null。
+ *
+ * 許可されたプレフィックス（コマンドや slug）をスキップした後も、
+ * 残りのテキストに含まれる追加のコロンを見逃さないよう繰り返しチェックする。
+ * 例: "next.config.js: 設定: 詳細" -> 1つ目のコロンは許可されるが、
+ * 2つ目の「設定: 詳細」部分のコロンは違反として検出する。
+ */
 function findViolation(text: string): Violation | null {
   let offset = 0;
   let remaining = text;
@@ -48,6 +52,7 @@ function findViolation(text: string): Violation | null {
   return null;
 }
 
+/** Header ノードを検査し、違反があれば最初の 1 箇所だけを報告する。 */
 const reporter: TextlintRuleReporter = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   return {
