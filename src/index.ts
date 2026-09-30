@@ -1,17 +1,59 @@
+import maxNiOite from "./rules/max-ni-oite";
+import maxSentenceInitialConjunction from "./rules/max-sentence-initial-conjunction";
+import noBareUrlReference from "./rules/no-bare-url-reference";
+import noBoldLineStart from "./rules/no-bold-line-start";
 import noCasualEnding from "./rules/no-casual-ending";
+import noCodeBlockAfterIntro from "./rules/no-code-block-after-intro";
 import noConsecutiveSameEnding from "./rules/no-consecutive-same-ending";
+import noEmptyEvaluation from "./rules/no-empty-evaluation";
+import noEnglishBoilerplate from "./rules/no-english-boilerplate";
+import noEnumerationWithEvaluation from "./rules/no-enumeration-with-evaluation";
 import noHeadingColonLabel from "./rules/no-heading-colon-label";
+import noInlineEnumeration from "./rules/no-inline-enumeration";
+import noKotoEndingList from "./rules/no-koto-ending-list";
+import noLabelColonList from "./rules/no-label-colon-list";
+import noPlainStyleEnding from "./rules/no-plain-style-ending";
+import noRepeatedSentenceOpening from "./rules/no-repeated-sentence-opening";
+import noSubNumbering from "./rules/no-sub-numbering";
 
 const preset = {
   rules: {
+    "max-ni-oite": maxNiOite,
+    "max-sentence-initial-conjunction": maxSentenceInitialConjunction,
+    "no-bare-url-reference": noBareUrlReference,
+    "no-bold-line-start": noBoldLineStart,
     "no-casual-ending": noCasualEnding,
+    "no-code-block-after-intro": noCodeBlockAfterIntro,
     "no-consecutive-same-ending": noConsecutiveSameEnding,
+    "no-empty-evaluation": noEmptyEvaluation,
+    "no-english-boilerplate": noEnglishBoilerplate,
+    "no-enumeration-with-evaluation": noEnumerationWithEvaluation,
     "no-heading-colon-label": noHeadingColonLabel,
+    "no-inline-enumeration": noInlineEnumeration,
+    "no-koto-ending-list": noKotoEndingList,
+    "no-label-colon-list": noLabelColonList,
+    "no-plain-style-ending": noPlainStyleEnding,
+    "no-repeated-sentence-opening": noRepeatedSentenceOpening,
+    "no-sub-numbering": noSubNumbering,
   },
   rulesConfig: {
+    "max-ni-oite": { severity: "warning", threshold: 3 },
+    "max-sentence-initial-conjunction": { severity: "warning", threshold: 4, patterns: ["さらに", "また", "加えて"] },
+    "no-bare-url-reference": true,
+    "no-bold-line-start": true,
     "no-casual-ending": true,
+    "no-code-block-after-intro": true,
     "no-consecutive-same-ending": true,
+    "no-empty-evaluation": { severity: "warning" },
+    "no-english-boilerplate": true,
+    "no-enumeration-with-evaluation": true,
     "no-heading-colon-label": true,
+    "no-inline-enumeration": { severity: "warning" },
+    "no-koto-ending-list": true,
+    "no-label-colon-list": { severity: "warning", minRun: 3 },
+    "no-plain-style-ending": true,
+    "no-repeated-sentence-opening": { severity: "warning" },
+    "no-sub-numbering": true,
   },
 };
 

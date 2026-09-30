@@ -39,11 +39,27 @@ textlint 15 以降が必要です。
 
 ## ルール
 
-| ルール | 検出するもの |
-| --- | --- |
-| `no-casual-ending` | 文末の「ですね」「ですよね」「だったんです」「なんですよ」。引用・リンク・コード内は対象外 |
-| `no-consecutive-same-ending` | 同じ見出しの中で、同じ敬体の文末（「です。」「します。」など）が 3 文以上続く箇所。箇条書きは対象外 |
-| `no-heading-colon-label` | 「注意: 〜」「見出し：ラベル」のような、コロンでラベルを付けた見出し。`next.config.js:` のような空白を含まない前置きと、インラインコード内のコロンは許可 |
+重大度の列が warning のルールは、指摘があっても textlint の終了コードを 1 にしません。
+
+| ルール | 重大度 | 検出するもの |
+| --- | --- | --- |
+| `no-casual-ending` | error | 文末の「ですね」「ですよね」「だったんです」「なんですよ」。引用・リンク・コード内は対象外 |
+| `no-consecutive-same-ending` | error | 同じ見出しの中で、同じ敬体の文末（「です。」「します。」など）が 3 文以上続く箇所。箇条書きは対象外 |
+| `no-heading-colon-label` | error | 「注意: 〜」「見出し：ラベル」のような、コロンでラベルを付けた見出し。`next.config.js:` のような空白を含まない前置きと、インラインコード内のコロンは許可 |
+| `no-plain-style-ending` | error | です・ます調に紛れ込んだ「だ」「だった」「こと」「すること」と、動詞の終止形（「出る」「する」など）。「である」は対象外 |
+| `no-enumeration-with-evaluation` | error | 中黒「・」の列挙や「ではなく」の対比と、「が重要です」「の方が単純です」のような評価の締めが同じ行にある文。「特に効く」は単独でも検出 |
+| `no-inline-enumeration` | warning | 中黒「・」で 3 つ以上を並べた行と「と言っても」の対比 |
+| `no-empty-evaluation` | warning | 「が重要です」「効果的です」「が効きます」のような評価の締め |
+| `no-koto-ending-list` | error | 「〜すること。」で終わる短い項目が 3 つ以上続く箇条書き |
+| `no-label-colon-list` | warning | 「ラベル: 説明」形式の項目が続く箇条書き（オプション `minRun`、既定 3） |
+| `no-code-block-after-intro` | error | 「本記事では〜紹介します。」の直後に説明なしで始まるコードブロック |
+| `no-bare-url-reference` | error | 「次を参照。」「〜を参照してください。」の直後に URL だけを置く書き方 |
+| `no-bold-line-start` | error | 行頭が太字（`**`）で始まる本文の行。箇条書きの項目は対象外 |
+| `no-sub-numbering` | error | 見出しや本文の行頭の「1-1.」のような枝番 |
+| `no-english-boilerplate` | error | "It's important to note" のような英語の定型句 |
+| `no-repeated-sentence-opening` | warning | 同じ段落で、連続する文が同じ「〜は、」の書き出しで始まる箇所 |
+| `max-sentence-initial-conjunction` | warning | 文頭の「さらに」「また」「加えて」が記事全体で 4 件以上（オプション `threshold`・`patterns`） |
+| `max-ni-oite` | warning | 「において」が記事全体で 3 件以上（オプション `threshold`） |
 
 各ルールの判定条件の詳細は `src/rules/` の各ファイル冒頭のコメントにあります。
 

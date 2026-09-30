@@ -5,7 +5,33 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import preset from "../src/index";
 
-const RULE_NAMES = ["no-casual-ending", "no-consecutive-same-ending", "no-heading-colon-label"];
+const RULE_NAMES = [
+  "max-ni-oite",
+  "max-sentence-initial-conjunction",
+  "no-bare-url-reference",
+  "no-bold-line-start",
+  "no-casual-ending",
+  "no-code-block-after-intro",
+  "no-consecutive-same-ending",
+  "no-empty-evaluation",
+  "no-english-boilerplate",
+  "no-enumeration-with-evaluation",
+  "no-heading-colon-label",
+  "no-inline-enumeration",
+  "no-koto-ending-list",
+  "no-label-colon-list",
+  "no-plain-style-ending",
+  "no-repeated-sentence-opening",
+  "no-sub-numbering",
+];
+const WARNING_RULES = [
+  "max-ni-oite",
+  "max-sentence-initial-conjunction",
+  "no-empty-evaluation",
+  "no-inline-enumeration",
+  "no-label-colon-list",
+  "no-repeated-sentence-opening",
+];
 
 describe("preset の構造", () => {
   it("全ルールを rules に持つ", () => {
@@ -13,7 +39,15 @@ describe("preset の構造", () => {
   });
 
   it("全ルールを rulesConfig で既定有効にする", () => {
-    expect(preset.rulesConfig).toEqual(Object.fromEntries(RULE_NAMES.map((name) => [name, true])));
+    expect(Object.keys(preset.rulesConfig).sort()).toEqual(RULE_NAMES);
+    expect(Object.values(preset.rulesConfig)).not.toContain(false);
+  });
+
+  it("warning 扱いのルールだけ severity を warning にする", () => {
+    const warningRules = Object.entries(preset.rulesConfig)
+      .filter(([, config]) => typeof config === "object" && config.severity === "warning")
+      .map(([name]) => name);
+    expect(warningRules.sort()).toEqual(WARNING_RULES);
   });
 });
 
@@ -33,37 +67,43 @@ describe("textlint CLI から preset として読み込める", () => {
     fs.writeFileSync(path.join(workDir, ".textlintrc.json"), JSON.stringify({ rules: { "preset-hidetaka": true } }));
   }, 60_000);
 
-  function lintWithCli(markdown: string): string[] {
+  type Reported = { ruleId: string; severity: number };
+
+  function lintWithCli(markdown: string): Reported[] {
     const file = path.join(workDir, "sample.md");
     fs.writeFileSync(file, markdown);
+    let stdout: string;
     try {
-      execFileSync(
+      stdout = execFileSync(
         textlintBin,
         ["--rules-base-directory", path.join(workDir, "node_modules"), "--format", "json", file],
         { cwd: workDir, encoding: "utf8" },
       );
-      return [];
     } catch (error) {
-      // textlint は指摘があると終了コード 1 を返す。ただし preset が見つからない場合も
+      // textlint は error の指摘があると終了コード 1 を返す。ただし preset が見つからない場合も
       // 「No rules found」をテキストで出力して 1 で終了する（textlint 15.8.0 で確認）。
-      // 1 以外の終了コードや JSON にならない出力は、textlint 自身の診断を隠さないよう stderr と stdout ごと投げ直す。
-      const { status, stdout, stderr } = error as { status: number | null; stdout: string; stderr: string };
-      const diagnostic = `status=${status}\nstderr:\n${stderr}\nstdout:\n${stdout}`;
-      if (status !== 1) {
-        throw new Error(`textlint が異常終了しました\n${diagnostic}`);
+      // 1 以外の終了コードは、textlint 自身の診断を隠さないよう stderr と stdout ごと投げ直す。
+      const failure = error as { status: number | null; stdout: string; stderr: string };
+      if (failure.status !== 1) {
+        throw new Error(
+          `textlint が異常終了しました\nstatus=${failure.status}\nstderr:\n${failure.stderr}\nstdout:\n${failure.stdout}`,
+        );
       }
-      let results: { messages: { ruleId: string }[] }[];
-      try {
-        results = JSON.parse(stdout);
-      } catch {
-        throw new Error(`textlint の出力を JSON として解釈できませんでした\n${diagnostic}`);
-      }
-      return results.flatMap((result) => result.messages.map((message) => message.ruleId));
+      stdout = failure.stdout;
     }
+    // warning だけの場合は終了コード 0 でも指摘が出力されるため、どちらの場合も JSON を読む。
+    // JSON にならない出力は textlint 自身の診断なので、そのまま投げ直す。
+    let results: { messages: Reported[] }[];
+    try {
+      results = JSON.parse(stdout);
+    } catch {
+      throw new Error(`textlint の出力を JSON として解釈できませんでした\nstdout:\n${stdout}`);
+    }
+    return results.flatMap((result) => result.messages.map(({ ruleId, severity }) => ({ ruleId, severity })));
   }
 
   it("各ルールが「hidetaka/ルール名」の ruleId で報告される", () => {
-    const ruleIds = lintWithCli("# 注意: 見出し\n\nAです。Bです。Cです。便利ですね。\n");
+    const ruleIds = lintWithCli("# 注意: 見出し\n\nAです。Bです。Cです。便利ですね。\n").map(({ ruleId }) => ruleId);
     expect(ruleIds.sort()).toEqual(
       ["hidetaka/no-casual-ending", "hidetaka/no-consecutive-same-ending", "hidetaka/no-heading-colon-label"].sort(),
     );
@@ -74,7 +114,17 @@ describe("textlint CLI から preset として読み込める", () => {
       path.join(workDir, ".textlintrc.json"),
       JSON.stringify({ rules: { "preset-hidetaka": { "no-casual-ending": false } } }),
     );
-    const ruleIds = lintWithCli("# 注意: 見出し\n\nこれは便利ですね。\n");
+    const ruleIds = lintWithCli("# 注意: 見出し\n\nこれは便利ですね。\n").map(({ ruleId }) => ruleId);
     expect(ruleIds).toEqual(["hidetaka/no-heading-colon-label"]);
+  });
+
+  it("rulesConfig の severity が CLI の報告に反映される", () => {
+    fs.writeFileSync(path.join(workDir, ".textlintrc.json"), JSON.stringify({ rules: { "preset-hidetaka": true } }));
+    // textlint の JSON 出力では severity 1 が warning、2 が error。
+    const reported = lintWithCli("完了の判断を自己申告に委ねないことが重要です。\n\n前回の結果は失敗だった。\n");
+    expect(reported).toEqual([
+      { ruleId: "hidetaka/no-empty-evaluation", severity: 1 },
+      { ruleId: "hidetaka/no-plain-style-ending", severity: 2 },
+    ]);
   });
 });
