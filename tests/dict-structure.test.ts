@@ -25,6 +25,7 @@ type RawRule = {
   specs?: { from: string; to: string }[];
 };
 
+/** dict/ の辞書を prh で読み込み、各ルールの YAML 上の定義を返す。 */
 function rawRules(file: string): RawRule[] {
   return fromYAMLFilePath(path.join(DICT_DIR, file)).rules.map((rule) => rule.raw as RawRule);
 }

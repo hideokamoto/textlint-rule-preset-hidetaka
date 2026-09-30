@@ -9,8 +9,9 @@ import { describe, expect, it } from "vitest";
 const REPO_ROOT = path.resolve(__dirname, "..");
 const EXCLUDED = new Set(["package-lock.json", "tests/repository-hygiene.test.ts"]);
 
-const trackedFiles = execFileSync("git", ["ls-files"], { cwd: REPO_ROOT, encoding: "utf8" })
-  .split("\n")
+// -z を付けると、日本語や改行を含むファイル名も引用符なしで NUL 区切りで出力される。
+const trackedFiles = execFileSync("git", ["ls-files", "-z"], { cwd: REPO_ROOT, encoding: "utf8" })
+  .split("\0")
   .filter((file) => file !== "" && !EXCLUDED.has(file));
 
 // ABC-123 のような課題番号

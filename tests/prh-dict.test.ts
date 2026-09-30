@@ -4,11 +4,13 @@ import { fix, lint, lintWithRules } from "./helpers";
 
 type PrhRuleName = "prh-style-rules" | "prh-meta-patterns";
 
+/** プリセットと同じ設定で prh ルールを 1 本だけ有効にして検査し、メッセージの 1 行目（「語 => 置換先」）を返す。 */
 async function lintWith(ruleName: PrhRuleName, markdown: string): Promise<string[]> {
   const messages = await lint(preset.rules[ruleName], markdown, preset.rulesConfig[ruleName]);
   return messages.map((message) => message.message.split("\n")[0] ?? "");
 }
 
+/** プリセットと同じ設定で prh ルールを 1 本だけ有効にして --fix 相当の修正を行い、修正後の Markdown を返す。 */
 function fixWith(ruleName: PrhRuleName, markdown: string): Promise<string> {
   return fix(preset.rules[ruleName], markdown, preset.rulesConfig[ruleName]);
 }

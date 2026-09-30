@@ -6,6 +6,7 @@ const kernel = new TextlintKernel();
 
 type RuleEntry = { ruleId: string; rule: TextlintRuleModule; options?: TextlintRuleOptions };
 
+/** Markdown として検査するための TextlintKernel のオプションを組み立てる。 */
 function kernelOptions(rules: RuleEntry[]) {
   return {
     ext: ".md",

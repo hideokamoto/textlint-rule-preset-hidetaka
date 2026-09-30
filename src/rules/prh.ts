@@ -23,6 +23,7 @@ type Options = { rulePaths?: string[] };
 // 辞書の読み込みと specs の検証はファイルごとに走ると遅いため、パスの組ごとに 1 回だけ行う。
 const engineCache = new Map<string, Engine>();
 
+/** rulePaths の辞書を順に読み込んで 1 つにまとめた prh エンジンを返す。同じ組み合わせはキャッシュを使う。 */
 function loadEngine(rulePaths: string[]): Engine {
   const key = rulePaths.join("\n");
   let engine = engineCache.get(key);
@@ -40,6 +41,7 @@ function loadEngine(rulePaths: string[]): Engine {
   return engine;
 }
 
+/** 相対パスの rulePaths を解決する起点（.textlintrc のあるディレクトリ）を返す。取得できなければカレントディレクトリ。 */
 function configBaseDir(context: TextlintRuleContext): string {
   return context.getConfigBaseDir?.() ?? process.cwd();
 }
@@ -78,6 +80,7 @@ function findChanges(engine: Engine, text: string): Change[] {
   return changes;
 }
 
+/** 本文と見出しの Str ノードを辞書で照合し、一致を報告する。fixable: true のルールだけ修正を付ける。 */
 const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
   const { Syntax, RuleError, report, fixer, getSource, locator } = context;
   const baseDir = configBaseDir(context);
