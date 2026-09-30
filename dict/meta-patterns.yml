@@ -1,0 +1,109 @@
+# 構造的メタ叙述・まとめ再掲などの候補を広く拾うルール（prh-meta-patterns）。
+# style-rules.yml より誤検出が多い。expected が書き直しの指示であるルールは報告だけする。
+# fixable: true を付けたルールだけ --fix で expected へ書き換える。
+# style-rules.yml と同じ語を重ねて検出しないこと（tests/dict-structure.test.ts で検査する）。
+version: 1
+rules:
+  - prh: 構造的メタ叙述（箇条書き前の AI 前置き）— 箇条の前で要点を数えない
+    expected: （箇条の内容を直接書く）
+    patterns:
+      - /の要点は次の\d+点/
+  - prh: 構造的メタ叙述（表の前の同型前置き）— 表の前で通りを数えない
+    expected: （表の内容を直接書く）
+    patterns:
+      - /主に次の\d+通り/
+  - prh: 構造的メタ叙述（抽象ラベル）— ラベルだけで済ませず具体を書く
+    expected: （具体的な内容を書く）
+    patterns:
+      - 実務上の利点
+  - prh: 構造的メタ叙述（英語直訳口調）— 日本語として自然な表現に直す
+    expected: （自然な日本語で書く）
+    patterns:
+      - 原子的に
+  - prh: 構造的メタ叙述（公式丸投げ）— 手順を本文に書く
+    expected: （手順を本文に書く）
+    patterns:
+      - 手順の全文は公式
+  - prh: 構造的メタ叙述（略称導入）— （以降X）ではなく（以下X）
+    expected: （以下$1）
+    fixable: true
+    patterns:
+      - /（以降([A-Za-z][^）]*)）/
+    specs:
+      - { from: （以降sidecar）, to: （以下sidecar） }
+      - { from: （以降MCP）, to: （以下MCP） }
+  - prh: 構造的メタ叙述（まとめ再圧縮の装置）— 装置語で本文を再圧縮しない
+    expected: （具体的な内容を書く）
+    patterns:
+      - /(?:^\s*|[。]\s*)まとめると/
+      - 要するに
+      - 結論として
+  - prh: 英語直訳語（候補）— 英語の直訳語や英単語を避け、自然な日本語で書く
+    expected: （自然な日本語で書く）
+    patterns:
+      - 信頼境界
+      - 第一級
+      - 単一障害点
+      - 関心の分離
+      - 疎結合化
+      - tapestry
+      - landscape
+      - underscore
+      - pivotal
+      - robust
+      - seamless
+      - leverage
+      - delve
+  - prh: 主体希薄（候補）— 行為者を明示するか、事実だけ書く
+    expected: （行為者を明示する）
+    patterns:
+      - と考えられる
+      - されうる
+      - と言える
+      - /読者は.{0,20}でしょう/
+  - prh: 自己評価の形容 — 自己評価を避け、事実を書く
+    expected: （事実を書く）
+    patterns:
+      - ごく普通の
+      - 言うまでもなく
+      - 紛れもなく
+  - prh: 抽象ラベル締め — 構造のラベル締めを避け、内容を書く
+    expected: （内容を書く）
+    patterns:
+      - ということです
+  - prh: リード圏メタ文（候補）— リードで記事の見え方を語らない
+    expected: （読者の状況に直接書く）
+    patterns:
+      # 「判断材料をまとめます」は style-rules.yml 側で検出する
+      - /(?<!判断材料を)まとめます/
+      - 注意点です
+  - prh: まとめ再掲スロップ（定義対の再掲）— まとめで定義を言い換えない
+    expected: （新しい情報を書く）
+    patterns:
+      - /という意味と.+という意味/
+  - prh: まとめ再掲スロップ（中黒カタログ再掲）— まとめでカタログを再掲しない
+    expected: （新しい情報を書く）
+    patterns:
+      - /と言っても.+[・･].+[・･]/
+  # 「同じ方針が効く」は style-rules.yml の「同じ方針が効」で検出する
+  - prh: まとめ再掲スロップ（評価締め）— まとめで評価締めをしない
+    expected: （新しい情報を書く）
+    patterns:
+      - 表に出る
+      - 要件になる
+  - prh: まとめ再掲スロップ（番号参照再掲）— まとめで番号参照を再掲しない
+    expected: （新しい情報を書く）
+    patterns:
+      - /（[０-９]{1,2}）/
+  - prh: 「以下の」の出現 — 多用していないか要確認
+    expected: （具体的に列挙する）
+    patterns:
+      - 以下の
+  - prh: トピックセンテンス装置 — 〜のは〜からです／ことですの装置を避ける
+    expected: （事実を直接書く）
+    patterns:
+      - /のは[、，]?.+(?:からです|ことです)/
+  - prh: 人工的な対立構造（候補）— A ではなく B の型。事実の否定は残す
+    expected: （事実の否定なら残す）
+    patterns:
+      - ではなく

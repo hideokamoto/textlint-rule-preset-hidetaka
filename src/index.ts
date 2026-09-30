@@ -1,3 +1,4 @@
+import path from "node:path";
 import maxNiOite from "./rules/max-ni-oite";
 import maxSentenceInitialConjunction from "./rules/max-sentence-initial-conjunction";
 import noBareUrlReference from "./rules/no-bare-url-reference";
@@ -15,6 +16,12 @@ import noLabelColonList from "./rules/no-label-colon-list";
 import noPlainStyleEnding from "./rules/no-plain-style-ending";
 import noRepeatedSentenceOpening from "./rules/no-repeated-sentence-opening";
 import noSubNumbering from "./rules/no-sub-numbering";
+import prh from "./rules/prh";
+
+// prh 辞書はパッケージに同梱する dict/ に置く。src/ と lib/ のどちらから読み込まれても
+// 1 つ上の階層が dict/ の親になるため、__dirname 基準の絶対パスで渡す。
+// rulePaths は .textlintrc の位置から path.resolve されるが、絶対パスはそのまま使われる。
+const dictPath = (name: string) => path.join(__dirname, "..", "dict", name);
 
 const preset = {
   rules: {
@@ -35,6 +42,8 @@ const preset = {
     "no-plain-style-ending": noPlainStyleEnding,
     "no-repeated-sentence-opening": noRepeatedSentenceOpening,
     "no-sub-numbering": noSubNumbering,
+    "prh-style-rules": prh,
+    "prh-meta-patterns": prh,
   },
   rulesConfig: {
     "max-ni-oite": { severity: "warning", threshold: 3 },
@@ -54,6 +63,8 @@ const preset = {
     "no-plain-style-ending": true,
     "no-repeated-sentence-opening": { severity: "warning" },
     "no-sub-numbering": true,
+    "prh-style-rules": { rulePaths: [dictPath("style-rules.yml")] },
+    "prh-meta-patterns": { rulePaths: [dictPath("meta-patterns.yml")] },
   },
 };
 

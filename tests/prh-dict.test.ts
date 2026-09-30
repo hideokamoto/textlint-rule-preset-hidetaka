@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import preset from "../src/index";
+import { fix, lint, lintWithRules } from "./helpers";
+
+type PrhRuleName = "prh-style-rules" | "prh-meta-patterns";
+
+async function lintWith(ruleName: PrhRuleName, markdown: string): Promise<string[]> {
+  const messages = await lint(preset.rules[ruleName], markdown, preset.rulesConfig[ruleName]);
+  return messages.map((message) => message.message.split("\n")[0] ?? "");
+}
+
+function fixWith(ruleName: PrhRuleName, markdown: string): Promise<string> {
+  return fix(preset.rules[ruleName], markdown, preset.rulesConfig[ruleName]);
+}
+
+/** 2 つの prh ルールを同時に有効にしたときの報告件数を返す。 */
+async function countWithBothRules(markdown: string): Promise<number> {
+  const names: PrhRuleName[] = ["prh-style-rules", "prh-meta-patterns"];
+  const messages = await lintWithRules(
+    names.map((name) => ({ ruleId: name, rule: preset.rules[name], options: preset.rulesConfig[name] })),
+    markdown,
+  );
+  return messages.length;
+}
+
+describe("prh-style-rules（dict/style-rules.yml）", () => {
+  it.each([
+    ["本稿で説明します。", "本稿 => 本記事"],
+    ["APIを叩く。", "叩く => （エンジニアスラングを避け、普通の動詞で書く）"],
+    ["処理を回す。", "回す => （エンジニアスラングを避け、普通の動詞で書く）"],
+    ["CIが緑になる。", "CIが緑 => （成功・失敗など状態語で書く）"],
+    ["remote のブランチです。", "remote の => リモートの"],
+    ["## 前提条件", "前提条件 => 事前準備"],
+    ["想定用途ではありません。", "想定用途ではありません => （用途説教を避け、検証事実を書く）"],
+    ["想定用途ではない使い方です。", "想定用途ではな => （用途説教を避け、検証事実を書く）"],
+  ])("「%s」を検出する", async (markdown, expected) => {
+    expect(await lintWith("prh-style-rules", markdown)).toEqual([expected]);
+  });
+
+  it.each([
+    "後回しにする。毎回すべて見る。言い回しを直す。",
+    "見落として落とし穴にはまる。",
+    "エラーは赤く表示される。ブルーグリーンデプロイを使う。",
+    "この機能はPreview版として提供される。",
+    "`APIを叩く`",
+    "> APIを叩く。",
+    "[APIを叩く](https://example.com)",
+  ])("辞書が除外する語と、コード・引用・リンクの中は検出しない:「%s」", async (markdown) => {
+    expect(await lintWith("prh-style-rules", markdown)).toEqual([]);
+  });
+});
+
+describe("見出しだけを対象にする「前提」のパターン", () => {
+  it.each(["## 前提", "### 前提", "## 前提：Node.js", "## 前提: Node.js"])("「%s」を検出する", async (markdown) => {
+    expect(await lintWith("prh-style-rules", markdown)).toEqual(["前提 => 事前準備"]);
+  });
+
+  it("見出しの「前提」は --fix で「事前準備」に直る", async () => {
+    expect(await fixWith("prh-style-rules", "## 前提\n")).toBe("## 事前準備\n");
+  });
+
+  it.each(["# 前提", "#### 前提", "## 前提チェック", "前提：Node.js が必要です。", "これは前提として必要です。"])(
+    "見出しの深さが違う・語が続く・本文の場合は検出しない:「%s」",
+    async (markdown) => {
+      expect(await lintWith("prh-style-rules", markdown)).toEqual([]);
+    },
+  );
+});
+
+describe("prh-meta-patterns（dict/meta-patterns.yml）", () => {
+  it.each([
+    ["まとめると、設定は 2 つです。", "まとめると => （具体的な内容を書く）"],
+    ["この設計は robust です。", "robust => （自然な日本語で書く）"],
+    ["手順（１）を実行します。", "（１） => （新しい情報を書く）"],
+    ["A ではなく B を使います。", "ではなく => （事実の否定なら残す）"],
+    ["結果をまとめます。", "まとめます => （読者の状況に直接書く）"],
+    ["（以降MCP）と呼びます。", "（以降MCP） => （以下MCP）"],
+  ])("「%s」を検出する", async (markdown, expected) => {
+    expect(await lintWith("prh-meta-patterns", markdown)).toEqual([expected]);
+  });
+
+  it("半角括弧の番号は検出しない", async () => {
+    expect(await lintWith("prh-meta-patterns", "手順(1)を実行します。")).toEqual([]);
+  });
+});
+
+describe("--fix で書き換えるのは、置換先が実際の語のルールだけ", () => {
+  it.each([
+    ["prh-style-rules", "APIを叩く。\n"],
+    ["prh-style-rules", "判断材料をまとめます。\n"],
+    ["prh-style-rules", "請求の正本を見る。\n"],
+    ["prh-meta-patterns", "要するに、速い。\n"],
+    ["prh-meta-patterns", "A ではなく B です。\n"],
+  ] as const)("%s は「%s」を書き換えない（報告だけする）", async (ruleName, markdown) => {
+    expect(await fixWith(ruleName, markdown)).toBe(markdown);
+    expect(await lintWith(ruleName, markdown)).toHaveLength(1);
+  });
+
+  it.each([
+    ["prh-style-rules", "本稿で説明します。\n", "本記事で説明します。\n"],
+    ["prh-style-rules", "remote のブランチです。\n", "リモートのブランチです。\n"],
+    ["prh-style-rules", "## 前提条件\n", "## 事前準備\n"],
+    ["prh-meta-patterns", "（以降sidecar）と呼びます。\n", "（以下sidecar）と呼びます。\n"],
+  ] as const)("%s は「%s」を書き換える", async (ruleName, markdown, expected) => {
+    expect(await fixWith(ruleName, markdown)).toBe(expected);
+  });
+});
+
+describe("2 つの辞書を同時に有効にしても、同じ箇所を二重に報告しない", () => {
+  it.each([
+    "同じ方針が効く。",
+    "（以降sidecar）と呼びます。",
+    "想定用途ではない使い方です。",
+    "判断材料をまとめます。",
+  ])("「%s」は 1 件だけ報告する", async (markdown) => {
+    expect(await countWithBothRules(markdown)).toBe(1);
+  });
+});

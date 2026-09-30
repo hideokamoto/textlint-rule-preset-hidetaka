@@ -1,7 +1,7 @@
 # textlint-rule-preset-hidetaka
 
 日本語の技術文章（です・ます調）向けの textlint ルールプリセットです。
-hideokamoto の執筆リポジトリで運用してきたカスタムルールのうち、媒体に依存しないものをまとめています。
+文末表現・見出しの書き方と、LLM が書きがちな言い回しを検出します。
 
 ## インストール
 
@@ -60,8 +60,21 @@ textlint 15 以降が必要です。
 | `no-repeated-sentence-opening` | warning | 同じ段落で、連続する文が同じ「〜は、」の書き出しで始まる箇所 |
 | `max-sentence-initial-conjunction` | warning | 文頭の「さらに」「また」「加えて」が記事全体で 4 件以上（オプション `threshold`・`patterns`） |
 | `max-ni-oite` | warning | 「において」が記事全体で 3 件以上（オプション `threshold`） |
+| `prh-style-rules` | error | `dict/style-rules.yml` の語（LLM 口調、章立ての予告文、エンジニアスラング、表記ゆれなど）。[prh](https://github.com/prh/prh) の辞書として検査する |
+| `prh-meta-patterns` | error | `dict/meta-patterns.yml` の語（構造的メタ叙述、まとめ再掲、「ではなく」「以下の」などの候補）。候補を広く拾うため、`prh-style-rules` より誤検出が多い |
 
 各ルールの判定条件の詳細は `src/rules/` の各ファイル冒頭のコメントにあります。
+prh ルールの語と除外条件は `dict/` の YAML にあります。リンク・引用・強調・コードの中は検査しません。
+見出しの先頭は、Markdown の行と同じく `## ` を付けた文字列で照合するため、見出しの深さを条件にしたパターンを書けます。
+
+### prh ルールと `--fix`
+
+prh ルールの多くは、置換先（`expected`）が「（具体的な内容を書く）」のような書き直しの指示です。
+これらは報告だけして、`textlint --fix` でも本文を書き換えません。
+`--fix` で書き換えるのは、辞書で `fixable: true` を指定したルール（「本稿」→「本記事」など、置換先が実際の語のもの）だけです。
+
+2 つの辞書は同じ語を重ねて検出しないように分けています。辞書に語を足すときは `tests/dict-structure.test.ts` が、
+`fixable` の指定漏れ・辞書間の重複・リポジトリ外への参照を検査します。
 
 ## 開発
 
