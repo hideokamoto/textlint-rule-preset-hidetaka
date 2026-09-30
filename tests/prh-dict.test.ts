@@ -74,7 +74,7 @@ describe("prh-meta-patterns（dict/meta-patterns.yml）", () => {
     ["まとめると、設定は 2 つです。", "まとめると => （具体的な内容を書く）"],
     ["この設計は robust です。", "robust => （自然な日本語で書く）"],
     ["手順（１）を実行します。", "（１） => （新しい情報を書く）"],
-    ["A ではなく B を使います。", "ではなく => （事実の否定なら残す）"],
+    ["この手順は以下の通りです。", "以下の => （具体的に列挙する）"],
     ["結果をまとめます。", "まとめます => （読者の状況に直接書く）"],
     ["（以降MCP）と呼びます。", "（以降MCP） => （以下MCP）"],
   ])("「%s」を検出する", async (markdown, expected) => {
@@ -92,7 +92,7 @@ describe("--fix で書き換えるのは、置換先が実際の語のルール�
     ["prh-style-rules", "判断材料をまとめます。\n"],
     ["prh-style-rules", "請求の正本を見る。\n"],
     ["prh-meta-patterns", "要するに、速い。\n"],
-    ["prh-meta-patterns", "A ではなく B です。\n"],
+    ["prh-meta-patterns", "この手順は以下の通りです。\n"],
   ] as const)("%s は「%s」を書き換えない（報告だけする）", async (ruleName, markdown) => {
     expect(await fixWith(ruleName, markdown)).toBe(markdown);
     expect(await lintWith(ruleName, markdown)).toHaveLength(1);
@@ -109,12 +109,10 @@ describe("--fix で書き換えるのは、置換先が実際の語のルール�
 });
 
 describe("2 つの辞書を同時に有効にしても、同じ箇所を二重に報告しない", () => {
-  it.each([
-    "同じ方針が効く。",
-    "（以降sidecar）と呼びます。",
-    "想定用途ではない使い方です。",
-    "判断材料をまとめます。",
-  ])("「%s」は 1 件だけ報告する", async (markdown) => {
-    expect(await countWithBothRules(markdown)).toBe(1);
-  });
+  it.each(["（以降sidecar）と呼びます。", "想定用途ではない使い方です。", "判断材料をまとめます。"])(
+    "「%s」は 1 件だけ報告する",
+    async (markdown) => {
+      expect(await countWithBothRules(markdown)).toBe(1);
+    },
+  );
 });

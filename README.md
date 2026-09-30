@@ -47,9 +47,9 @@ textlint 15 以降が必要です。
 | `no-consecutive-same-ending` | error | 同じ見出しの中で、同じ敬体の文末（「です。」「します。」など）が 3 文以上続く箇所。箇条書きは対象外 |
 | `no-heading-colon-label` | error | 「注意: 〜」「見出し：ラベル」のような、コロンでラベルを付けた見出し。`next.config.js:` のような空白を含まない前置きと、インラインコード内のコロンは許可 |
 | `no-plain-style-ending` | error | です・ます調に紛れ込んだ「だ」「だった」「こと」「すること」と、動詞の終止形（「出る」「する」など）。「である」は対象外 |
-| `no-enumeration-with-evaluation` | error | 中黒「・」の列挙や「ではなく」の対比と、「が重要です」「の方が単純です」のような評価の締めが同じ行にある文。「特に効く」は単独でも検出 |
-| `no-inline-enumeration` | warning | 中黒「・」で 3 つ以上を並べた行と「と言っても」の対比 |
-| `no-empty-evaluation` | warning | 「が重要です」「効果的です」「が効きます」のような評価の締め |
+| `no-enumeration-with-evaluation` | error | 中黒「・」の列挙や「ではなく」「と言っても」の対比と、「が重要です」「の方が単純です」のような評価の締めが同じ行にある文。「特に効く」は単独でも検出 |
+| `no-inline-enumeration` | warning | 中黒「・」で 3 つ以上を並べた行と「ではなく」「と言っても」の対比。評価の締めがある行は `no-enumeration-with-evaluation` が報告する |
+| `no-empty-evaluation` | warning | 「が重要です」「が鍵です」「の方が単純です」「ということです」「効果的です」「が効きます」のような評価の締め。列挙・対比がある行と「特に効く」は `no-enumeration-with-evaluation` が報告する |
 | `no-koto-ending-list` | error | 「〜すること。」で終わる短い項目が 3 つ以上続く箇条書き |
 | `no-label-colon-list` | warning | 「ラベル: 説明」形式の項目が続く箇条書き（オプション `minRun`、既定 3） |
 | `no-code-block-after-intro` | error | 「本記事では〜紹介します。」の直後に説明なしで始まるコードブロック |
@@ -61,7 +61,7 @@ textlint 15 以降が必要です。
 | `max-sentence-initial-conjunction` | warning | 文頭の「さらに」「また」「加えて」が記事全体で 4 件以上（オプション `threshold`・`patterns`） |
 | `max-ni-oite` | warning | 「において」が記事全体で 3 件以上（オプション `threshold`） |
 | `prh-style-rules` | error | `dict/style-rules.yml` の語（LLM 口調、章立ての予告文、エンジニアスラング、表記ゆれなど）。[prh](https://github.com/prh/prh) の辞書として検査する |
-| `prh-meta-patterns` | error | `dict/meta-patterns.yml` の語（構造的メタ叙述、まとめ再掲、「ではなく」「以下の」などの候補）。候補を広く拾うため、`prh-style-rules` より誤検出が多い |
+| `prh-meta-patterns` | error | `dict/meta-patterns.yml` の語（構造的メタ叙述、まとめ再掲、「以下の」などの候補）。候補を広く拾うため、`prh-style-rules` より誤検出が多い |
 
 各ルールの判定条件の詳細は `src/rules/` の各ファイル冒頭のコメントにあります。
 prh ルールの語と除外条件は `dict/` の YAML にあります。リンク・引用・強調・コードの中は検査しません。
@@ -73,8 +73,9 @@ prh ルールの多くは、置換先（`expected`）が「（具体的な内容
 これらは報告だけして、`textlint --fix` でも本文を書き換えません。
 `--fix` で書き換えるのは、辞書で `fixable: true` を指定したルール（「本稿」→「本記事」など、置換先が実際の語のもの）だけです。
 
-2 つの辞書は同じ語を重ねて検出しないように分けています。辞書に語を足すときは `tests/dict-structure.test.ts` が、
-`fixable` の指定漏れ・辞書間の重複・リポジトリ外への参照を検査します。
+1 つの問題を 2 つのルールが報告しないように、評価の締め・列挙・対比は `no-enumeration-with-evaluation`・`no-inline-enumeration`・`no-empty-evaluation` だけが受け持ち、prh 辞書には載せません。
+2 つの辞書も同じ語を重ねて検出しないように分けています。辞書に語を足すときは、`tests/dict-structure.test.ts` が
+`fixable` の指定漏れ・辞書間の重複・リポジトリ外への参照を、`tests/no-duplicate-reports.test.ts` がルール間の重複を検査します。
 
 ## 開発
 
