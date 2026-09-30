@@ -62,6 +62,22 @@ describe.each(DICTS)("$file", ({ ruleName, file }) => {
     },
   );
 
+  // 正規表現には文字どおりのサンプルがないため、specs の from を重複検査のサンプルにする。
+  it("正規表現のパターンには、それに一致する specs がある", () => {
+    for (const raw of rawRules(file)) {
+      const patterns = raw.patterns ?? raw.pattern ?? [];
+      for (const pattern of Array.isArray(patterns) ? patterns : [patterns]) {
+        const literal = /^\/(.*)\/([a-z]*)$/.exec(pattern);
+        if (literal === null) {
+          continue;
+        }
+        const regexp = new RegExp(literal[1] ?? "", literal[2]);
+        const matched = (raw.specs ?? []).some((spec) => spec.from !== spec.to && regexp.test(spec.from));
+        expect(matched, `${raw.prh}: ${pattern}`).toBe(true);
+      }
+    }
+  });
+
   it("fixable: true のルールは置換先が指示文ではなく、specs で置換結果を固定している", () => {
     for (const raw of rawRules(file).filter((r) => r.fixable)) {
       expect(raw.expected, raw.prh).not.toMatch(INSTRUCTION);
