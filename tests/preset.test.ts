@@ -23,6 +23,8 @@ const RULE_NAMES = [
   "no-plain-style-ending",
   "no-repeated-sentence-opening",
   "no-sub-numbering",
+  "prh-meta-patterns",
+  "prh-style-rules",
 ];
 const WARNING_RULES = [
   "max-ni-oite",
@@ -45,9 +47,19 @@ describe("preset の構造", () => {
 
   it("warning 扱いのルールだけ severity を warning にする", () => {
     const warningRules = Object.entries(preset.rulesConfig)
-      .filter(([, config]) => typeof config === "object" && config.severity === "warning")
+      .filter(([, config]) => typeof config === "object" && "severity" in config && config.severity === "warning")
       .map(([name]) => name);
     expect(warningRules.sort()).toEqual(WARNING_RULES);
+  });
+
+  it("prh ルールは同梱の dict/ にある辞書を絶対パスで指定する", () => {
+    const repoRoot = path.resolve(__dirname, "..");
+    expect(preset.rulesConfig["prh-style-rules"]).toEqual({
+      rulePaths: [path.join(repoRoot, "dict/style-rules.yml")],
+    });
+    expect(preset.rulesConfig["prh-meta-patterns"]).toEqual({
+      rulePaths: [path.join(repoRoot, "dict/meta-patterns.yml")],
+    });
   });
 });
 
@@ -107,6 +119,33 @@ describe("textlint CLI から preset として読み込める", () => {
     expect(ruleIds.sort()).toEqual(
       ["hidetaka/no-casual-ending", "hidetaka/no-consecutive-same-ending", "hidetaka/no-heading-colon-label"].sort(),
     );
+  });
+
+  it("ビルド済みの lib/ から同梱の prh 辞書を読み込める", () => {
+    const ruleIds = lintWithCli("本稿で説明します。要するに、APIを叩く。\n").map(({ ruleId }) => ruleId);
+    expect(ruleIds.sort()).toEqual([
+      "hidetaka/prh-meta-patterns",
+      "hidetaka/prh-style-rules",
+      "hidetaka/prh-style-rules",
+    ]);
+  });
+
+  it("textlint --fix は置換先が実際の語のルールだけを書き換え、指示文では本文を書き換えない", () => {
+    const file = path.join(workDir, "fix.md");
+    fs.writeFileSync(file, "本稿で説明します。APIを叩く。\n");
+    try {
+      execFileSync(textlintBin, ["--rules-base-directory", path.join(workDir, "node_modules"), "--fix", file], {
+        cwd: workDir,
+        encoding: "utf8",
+      });
+    } catch (error) {
+      // 修正できない指摘（「叩く」）が残るため、textlint は終了コード 1 で終わる。
+      const { status, stdout, stderr } = error as { status: number | null; stdout: string; stderr: string };
+      if (status !== 1) {
+        throw new Error(`textlint が異常終了しました\nstatus=${status}\nstderr:\n${stderr}\nstdout:\n${stdout}`);
+      }
+    }
+    expect(fs.readFileSync(file, "utf8")).toBe("本記事で説明します。APIを叩く。\n");
   });
 
   it("利用者の .textlintrc でルールを個別に無効化できる", () => {
