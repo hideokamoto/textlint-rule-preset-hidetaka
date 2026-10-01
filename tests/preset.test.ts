@@ -13,6 +13,7 @@ const RULE_NAMES = [
   "no-casual-ending",
   "no-code-block-after-intro",
   "no-consecutive-same-ending",
+  "no-emoji-in-heading",
   "no-empty-evaluation",
   "no-english-boilerplate",
   "no-enumeration-with-evaluation",
@@ -22,6 +23,7 @@ const RULE_NAMES = [
   "no-label-colon-list",
   "no-plain-style-ending",
   "no-repeated-sentence-opening",
+  "no-scaffold-heading",
   "no-sub-numbering",
   "prh-meta-patterns",
   "prh-style-rules",
@@ -29,10 +31,12 @@ const RULE_NAMES = [
 const WARNING_RULES = [
   "max-ni-oite",
   "max-sentence-initial-conjunction",
+  "no-emoji-in-heading",
   "no-empty-evaluation",
   "no-inline-enumeration",
   "no-label-colon-list",
   "no-repeated-sentence-opening",
+  "no-scaffold-heading",
 ];
 
 describe("preset の構造", () => {
