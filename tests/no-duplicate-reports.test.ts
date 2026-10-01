@@ -41,6 +41,7 @@ describe("プリセット全体で、1 つの問題を 1 つのルールだけ�
     ["設定・実装・運用ということです。", "no-enumeration-with-evaluation"],
     ["lint・型検査・テストが重要です。", "no-enumeration-with-evaluation"],
     ["この設定は特に効きます。", "no-enumeration-with-evaluation"],
+    ["## 🚀 リリース手順", "no-emoji"],
   ])("「%s」は %s だけが報告する", async (markdown, ruleId) => {
     expect(await reportingRules(markdown)).toEqual([ruleId]);
   });

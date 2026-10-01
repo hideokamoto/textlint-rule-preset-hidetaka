@@ -10,7 +10,6 @@ import noCodeBlockAfterIntro from "./rules/no-code-block-after-intro";
 import noConsecutiveSameEnding from "./rules/no-consecutive-same-ending";
 import noEmDash from "./rules/no-em-dash";
 import noEmoji from "./rules/no-emoji";
-import noEmojiInHeading from "./rules/no-emoji-in-heading";
 import noEmptyEvaluation from "./rules/no-empty-evaluation";
 import noEnglishBoilerplate from "./rules/no-english-boilerplate";
 import noEnumerationWithEvaluation from "./rules/no-enumeration-with-evaluation";
@@ -43,7 +42,6 @@ const preset = {
     "no-consecutive-same-ending": noConsecutiveSameEnding,
     "no-em-dash": noEmDash,
     "no-emoji": noEmoji,
-    "no-emoji-in-heading": noEmojiInHeading,
     "no-empty-evaluation": noEmptyEvaluation,
     "no-english-boilerplate": noEnglishBoilerplate,
     "no-enumeration-with-evaluation": noEnumerationWithEvaluation,
@@ -71,7 +69,6 @@ const preset = {
     "no-consecutive-same-ending": true,
     "no-em-dash": true,
     "no-emoji": true,
-    "no-emoji-in-heading": { severity: "warning" },
     "no-empty-evaluation": { severity: "warning" },
     "no-english-boilerplate": true,
     "no-enumeration-with-evaluation": true,

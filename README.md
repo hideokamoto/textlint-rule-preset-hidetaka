@@ -58,7 +58,6 @@ textlint 15 以降が必要です。
 | `no-code-block-after-intro` | error | 「本記事では〜紹介します。」の直後に説明なしで始まるコードブロック |
 | `no-bare-url-reference` | error | 「次を参照。」「〜を参照してください。」の直後に URL だけを置く書き方 |
 | `no-bold-line-start` | error | 行頭が太字（`**`）で始まる本文の行。箇条書きの項目は対象外 |
-| `no-emoji-in-heading` | warning | 見出し内の絵文字。インラインコード内は対象外 |
 | `no-scaffold-heading` | warning | 「## まとめ」のような、語だけを置いた見出し（オプション `words`、既定は `まとめ`） |
 | `no-sub-numbering` | error | 見出しや本文の行頭の「1-1.」のような枝番 |
 | `no-english-boilerplate` | error | "It's important to note" のような英語の定型句 |

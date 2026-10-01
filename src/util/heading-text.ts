@@ -10,7 +10,7 @@ import { codeRanges, maskRanges } from "./plain-lines";
 // それ以外の単独の絵記号は Extended_Pictographic（異体字セレクター付きを含む）で拾う。
 // v フラグはリテラルだとコンパイル対象（es2022）の構文検査（TS1501）を通らないため、文字列から組み立てる。
 // biome-ignore lint/complexity/useRegexLiterals: v フラグのリテラルは TS1501 になる
-export const EMOJI_SEQUENCE = new RegExp("\\p{RGI_Emoji}|\\p{Extended_Pictographic}\\uFE0F?", "gv");
+const EMOJI_SEQUENCE = new RegExp("\\p{RGI_Emoji}|\\p{Extended_Pictographic}\\uFE0F?", "gv");
 
 /** 見出しノードの原文から、インラインコードを空白で塗りつぶした文字列を返す。 */
 export function headingSource(node: TxtNode, source: string): string {
