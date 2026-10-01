@@ -19,6 +19,7 @@ import noKotoEndingList from "./rules/no-koto-ending-list";
 import noLabelColonList from "./rules/no-label-colon-list";
 import noPlainStyleEnding from "./rules/no-plain-style-ending";
 import noRepeatedSentenceOpening from "./rules/no-repeated-sentence-opening";
+import noScaffoldHeading from "./rules/no-scaffold-heading";
 import noSubNumbering from "./rules/no-sub-numbering";
 import noTrailingColon from "./rules/no-trailing-colon";
 import prh from "./rules/prh";
@@ -50,6 +51,7 @@ const preset = {
     "no-label-colon-list": noLabelColonList,
     "no-plain-style-ending": noPlainStyleEnding,
     "no-repeated-sentence-opening": noRepeatedSentenceOpening,
+    "no-scaffold-heading": noScaffoldHeading,
     "no-sub-numbering": noSubNumbering,
     "no-trailing-colon": noTrailingColon,
     "prh-style-rules": prh,
@@ -76,6 +78,7 @@ const preset = {
     "no-label-colon-list": { severity: "warning", minRun: 3 },
     "no-plain-style-ending": true,
     "no-repeated-sentence-opening": { severity: "warning" },
+    "no-scaffold-heading": { severity: "warning" },
     "no-sub-numbering": true,
     "no-trailing-colon": true,
     "prh-style-rules": { rulePaths: [dictPath("style-rules.yml")] },

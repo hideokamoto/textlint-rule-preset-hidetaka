@@ -34,7 +34,7 @@ export function codeRanges(document: TxtNode): [number, number][] {
 }
 
 /** 指定範囲の文字を空白に置き換える。改行は残し、行の位置を保つ。 */
-function maskRanges(text: string, ranges: [number, number][]): string {
+export function maskRanges(text: string, ranges: [number, number][]): string {
   const chars = text.split("");
   for (const [start, end] of ranges) {
     for (let i = start; i < end && i < chars.length; i++) {

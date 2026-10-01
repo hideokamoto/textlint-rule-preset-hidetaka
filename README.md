@@ -58,6 +58,7 @@ textlint 15 以降が必要です。
 | `no-code-block-after-intro` | error | 「本記事では〜紹介します。」の直後に説明なしで始まるコードブロック |
 | `no-bare-url-reference` | error | 「次を参照。」「〜を参照してください。」の直後に URL だけを置く書き方 |
 | `no-bold-line-start` | error | 行頭が太字（`**`）で始まる本文の行。箇条書きの項目は対象外 |
+| `no-scaffold-heading` | warning | 「## まとめ」のような、語だけを置いた見出し（オプション `words`、既定は `まとめ`） |
 | `no-sub-numbering` | error | 見出しや本文の行頭の「1-1.」のような枝番 |
 | `no-english-boilerplate` | error | "It's important to note" のような英語の定型句 |
 | `no-repeated-sentence-opening` | warning | 同じ段落で、連続する文が同じ「〜は、」の書き出しで始まる箇所 |
@@ -70,6 +71,7 @@ textlint 15 以降が必要です。
 
 各ルールの判定条件の詳細は `src/rules/` の各ファイル冒頭のコメントにあります。
 prh ルールの語と除外条件は `dict/` の YAML にあります。リンク・引用・強調・コードの中は検査しません。
+辞書の語の一部は、Qiita 記事の分析（[生成AI以前と以後でエンジニアの文章はどう変わったのか](https://nyosegawa.com/posts/qiita-writing-before-after-ai/)）を参照しています。
 見出しの先頭は、Markdown の行と同じく `## ` を付けた文字列で照合するため、見出しの深さを条件にしたパターンを書けます。
 
 ### prh ルールと `--fix`

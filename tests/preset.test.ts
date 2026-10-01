@@ -26,6 +26,7 @@ const RULE_NAMES = [
   "no-label-colon-list",
   "no-plain-style-ending",
   "no-repeated-sentence-opening",
+  "no-scaffold-heading",
   "no-sub-numbering",
   "no-trailing-colon",
   "prh-meta-patterns",
@@ -40,6 +41,7 @@ const WARNING_RULES = [
   "no-inline-enumeration",
   "no-label-colon-list",
   "no-repeated-sentence-opening",
+  "no-scaffold-heading",
 ];
 
 describe("preset の構造", () => {
