@@ -45,6 +45,38 @@ describe("max-list-ratio", () => {
     expect(await lint(maxListRatio, markdown)).toHaveLength(1);
   });
 
+  it.each(["* * *", "- - -", "_ _ _", "***", "---", "___", "*\t*\t*", "   - - - -", "* * *\r"])(
+    "区切り線 %j は箇条書きとして数えない",
+    async (rule) => {
+      const markdown = `${PROSE}\n\n${rule}\n\n${PROSE}\n\n${rule}\n\n${PROSE}\n`;
+      expect(await lint(maxListRatio, markdown)).toHaveLength(0);
+    },
+  );
+
+  it("区切り線は母数にも含めず、本物の箇条書きは数える", async () => {
+    const markdown = `${PROSE}\n\n* * *\n\n${PROSE}\n\n- - -\n\n${PROSE}\n\n* 項目1\n* 項目2\n- 項目3\n- 項目4\n`;
+    const messages = await lint(maxListRatio, markdown);
+    expect(messages).toHaveLength(1);
+    // 区切り線を母数に含めると 4 / 9 = 44% になる。地の文 3 行と箇条書き 4 行だけで 4 / 7 = 57%。
+    expect(messages[0]?.message).toContain("箇条書きが地の文の 57% を占めています");
+    expect(messages[0]?.line).toBe(11);
+  });
+
+  it("区切り線と紛らわしい箇条書きは数える", async () => {
+    const items = ["- a", "* item", "- -", "* * x"].join("\n");
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n${items}\n`;
+    const messages = await lint(maxListRatio, markdown);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain("箇条書きが地の文の 57% を占めています");
+  });
+
+  it("フロントマターの --- は従来どおり無視する", async () => {
+    const markdown = `---\ntitle: テスト\n---\n\n${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n- 項目1\n- 項目2\n- 項目3\n- 項目4\n`;
+    const messages = await lint(maxListRatio, markdown);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain("箇条書きが地の文の 57% を占めています");
+  });
+
   it("インデントされた参照リンクの箇条書きも数えない", async () => {
     const links = [
       "- 参考資料",
