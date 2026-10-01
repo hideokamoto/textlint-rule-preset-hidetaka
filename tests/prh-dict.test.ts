@@ -35,6 +35,9 @@ describe("prh-style-rules（dict/style-rules.yml）", () => {
     ["## 前提条件", "前提条件 => 事前準備"],
     ["想定用途ではありません。", "想定用途ではありません => （用途説教を避け、検証事実を書く）"],
     ["想定用途ではない使い方です。", "想定用途ではな => （用途説教を避け、検証事実を書く）"],
+    ["結論から言うと、この設定は使えます。", "結論から言うと => （前置きを削り、本題から書く）"],
+    ["安全側に倒します。", "側に倒し => （客観的な表現で書く）"],
+    ["データが静かに壊れる。", "静かに壊れ => （客観的な表現で書く）"],
   ])("「%s」を検出する", async (markdown, expected) => {
     expect(await lintWith("prh-style-rules", markdown)).toEqual([expected]);
   });
@@ -77,6 +80,8 @@ describe("prh-meta-patterns（dict/meta-patterns.yml）", () => {
     ["この手順は以下の通りです。", "以下の => （具体的に列挙する）"],
     ["結果をまとめます。", "まとめます => （読者の状況に直接書く）"],
     ["（以降MCP）と呼びます。", "（以降MCP） => （以下MCP）"],
+    ["温度感のある説明です。", "温度感 => （客観的な事実を書く）"],
+    ["実行した瞬間に落ちます。", "した瞬間に => （自然な日本語で書く）"],
   ])("「%s」を検出する", async (markdown, expected) => {
     expect(await lintWith("prh-meta-patterns", markdown)).toEqual([expected]);
   });
