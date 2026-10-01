@@ -40,6 +40,33 @@ describe("max-list-ratio", () => {
     expect(await lint(maxListRatio, markdown)).toHaveLength(0);
   });
 
+  it("1) 形式の番号付きリストも数える", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n1) 項目1\n2) 項目2\n3) 項目3\n4) 項目4\n`;
+    expect(await lint(maxListRatio, markdown)).toHaveLength(1);
+  });
+
+  it("インデントされた参照リンクの箇条書きも数えない", async () => {
+    const links = [
+      "- 参考資料",
+      "  - [a](https://example.com/a)",
+      "  - [b](https://example.com/b)",
+      "  - [c](https://example.com/c)",
+      "  - [d](https://example.com/d)",
+    ].join("\n");
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n${links}\n`;
+    expect(await lint(maxListRatio, markdown)).toHaveLength(0);
+  });
+
+  it("インデント形式のコードブロック内の箇条書きは数えない", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n    - a\n    - b\n    - c\n    - d\n`;
+    expect(await lint(maxListRatio, markdown)).toHaveLength(0);
+  });
+
+  it("長いフェンスの中にある短いフェンスでコードブロックを閉じない", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n\`\`\`\`md\n\`\`\`\n- a\n- b\n- c\n- d\n\`\`\`\n\`\`\`\`\n`;
+    expect(await lint(maxListRatio, markdown)).toHaveLength(0);
+  });
+
   it("threshold をオプションで変えられる", async () => {
     const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n- 項目1\n- 項目2\n`;
     expect(await lint(maxListRatio, markdown, { threshold: 0.1 })).toHaveLength(1);
@@ -55,6 +82,16 @@ describe("max-bold-density", () => {
     expect(messages).toHaveLength(1);
     expect(messages[0]?.message).toContain("太字が多すぎます");
     expect(messages[0]?.line).toBe(7);
+  });
+
+  it("インラインコード内のアスタリスクは太字として数えない", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n\`**a** **b** **c** **d**\` は太字の記法です。\n`;
+    expect(await lint(maxBoldDensity, markdown)).toHaveLength(0);
+  });
+
+  it("インデント形式のコードブロック内の太字は数えない", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n    **a** **b** **c** **d**\n`;
+    expect(await lint(maxBoldDensity, markdown)).toHaveLength(0);
   });
 
   it("太字が少なければ報告しない", async () => {

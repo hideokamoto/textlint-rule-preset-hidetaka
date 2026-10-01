@@ -22,6 +22,19 @@ describe("no-emoji", () => {
     expect(await lint(noEmoji, markdown)).toHaveLength(0);
   });
 
+  it("国旗や ZWJ 結合の絵文字はシーケンス全体を 1 回報告する", async () => {
+    const flag = await lint(noEmoji, "日本🇯🇵の話です。\n");
+    expect(flag).toHaveLength(1);
+    expect(flag[0]?.message).toContain("絵文字「🇯🇵」");
+    const family = await lint(noEmoji, "家族👨‍👩‍👧の話です。\n");
+    expect(family).toHaveLength(1);
+    expect(family[0]?.message).toContain("絵文字「👨‍👩‍👧」");
+  });
+
+  it("⌈ のような数学記号は検出しない", async () => {
+    expect(await lint(noEmoji, "中央値の位置は ⌈n/2⌉ です。\n")).toHaveLength(0);
+  });
+
   it("⌘ などのキーボード記号は検出しない", async () => {
     expect(await lint(noEmoji, "⌘+C でコピーします。⌥ でオプションです。\n")).toHaveLength(0);
   });

@@ -9,9 +9,15 @@
 import type { TextlintRuleReporter } from "@textlint/types";
 import { RuleHelper } from "textlint-rule-helper";
 
-// 絵文字の Unicode ブロック。漢字の拡張領域を含まない範囲に限定する。
-const EMOJI =
-  /[😀-🙏🌀-🗿🚀-🛿\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}☀-➿⌀-⏿⭐-⭕]/gu;
+// 絵文字をシーケンス単位で検出する。RGI_Emoji は国旗・ZWJ 結合・肌色修飾・異体字セレクター付きの
+// 絵文字を 1 つの単位として扱う。異体字セレクターのない単独の絵記号は、絵文字のブロックに属する
+// Extended_Pictographic だけを拾う（⌈ のような数学記号や漢字の拡張領域は含まない）。
+// v フラグはリテラルだとコンパイル対象（es2022）の構文検査（TS1501）を通らないため、文字列から組み立てる。
+// biome-ignore lint/complexity/useRegexLiterals: v フラグのリテラルは TS1501 になる
+const EMOJI = new RegExp(
+  "\\p{RGI_Emoji}|[\\p{Extended_Pictographic}&&[\\u{1F300}-\\u{1FAFF}\\u2600-\\u27BF\\u2300-\\u23FF\\u2B50-\\u2B55]]",
+  "gv",
+);
 
 // Misc Technical（U+2300〜23FF）に含まれるキーボード記号は絵文字ではない。
 const KEYBOARD_SYMBOLS = new Set(["⌘", "⌥", "⎋", "⌫", "⌦", "⏏", "⌅"]);

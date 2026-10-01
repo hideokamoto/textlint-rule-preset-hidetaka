@@ -9,10 +9,10 @@
  * 比率の考え方は yomiyasu（https://github.com/nanaism/yomiyasu）を参考にした。
  */
 import type { TextlintRuleReporter } from "@textlint/types";
-import { MIN_PLAIN_CHARS, plainLines } from "../util/plain-lines";
+import { codeRanges, MIN_PLAIN_CHARS, plainLines } from "../util/plain-lines";
 
-const LIST_ITEM = /^\s*([-*+]|\d+\.)\s/;
-const LINK_ITEM = /^[-*+]\s+\[.*?\]\(https?:\/\//;
+const LIST_ITEM = /^\s*([-*+]|\d{1,9}[.)])\s/;
+const LINK_ITEM = /^\s*[-*+]\s+\[.*?\]\(https?:\/\//;
 
 type Options = { threshold?: number };
 
@@ -21,7 +21,7 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   return {
     [Syntax.Document](node) {
-      const nonEmpty = plainLines(getSource(node)).filter((line) => line.text.trim().length > 0);
+      const nonEmpty = plainLines(getSource(node), codeRanges(node)).filter((line) => line.text.trim().length > 0);
       const chars = nonEmpty.reduce((sum, line) => sum + line.text.replace(/\s+/g, "").length, 0);
       const listLines = nonEmpty.filter((line) => LIST_ITEM.test(line.text) && !LINK_ITEM.test(line.text));
       const ratio = listLines.length / nonEmpty.length;

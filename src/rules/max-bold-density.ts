@@ -9,7 +9,7 @@
  * 密度の考え方は yomiyasu（https://github.com/nanaism/yomiyasu）を参考にした。
  */
 import type { TextlintRuleReporter } from "@textlint/types";
-import { MIN_PLAIN_CHARS, plainLines } from "../util/plain-lines";
+import { codeRanges, MIN_PLAIN_CHARS, plainLines } from "../util/plain-lines";
 
 const BOLD = /\*\*[^*\n]+\*\*/g;
 
@@ -20,7 +20,7 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   return {
     [Syntax.Document](node) {
-      const lines = plainLines(getSource(node)).filter((line) => line.text.trim().length > 0);
+      const lines = plainLines(getSource(node), codeRanges(node)).filter((line) => line.text.trim().length > 0);
       const chars = lines.reduce((sum, line) => sum + line.text.replace(/\s+/g, "").length, 0);
       let bolds = 0;
       let first: { index: number; length: number } | undefined;
