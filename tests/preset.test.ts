@@ -6,6 +6,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import preset from "../src/index";
 
 const RULE_NAMES = [
+  "max-bold-density",
+  "max-list-ratio",
   "max-ni-oite",
   "max-sentence-initial-conjunction",
   "no-bare-url-reference",
@@ -13,6 +15,8 @@ const RULE_NAMES = [
   "no-casual-ending",
   "no-code-block-after-intro",
   "no-consecutive-same-ending",
+  "no-em-dash",
+  "no-emoji",
   "no-emoji-in-heading",
   "no-empty-evaluation",
   "no-english-boilerplate",
@@ -25,10 +29,13 @@ const RULE_NAMES = [
   "no-repeated-sentence-opening",
   "no-scaffold-heading",
   "no-sub-numbering",
+  "no-trailing-colon",
   "prh-meta-patterns",
   "prh-style-rules",
 ];
 const WARNING_RULES = [
+  "max-bold-density",
+  "max-list-ratio",
   "max-ni-oite",
   "max-sentence-initial-conjunction",
   "no-emoji-in-heading",
