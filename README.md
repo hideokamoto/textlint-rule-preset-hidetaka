@@ -46,6 +46,9 @@ textlint 15 以降が必要です。
 | `no-casual-ending` | error | 文末の「ですね」「ですよね」「だったんです」「なんですよ」。引用・リンク・コード内は対象外 |
 | `no-consecutive-same-ending` | error | 同じ見出しの中で、同じ敬体の文末（「です。」「します。」など）が 3 文以上続く箇所。箇条書きは対象外 |
 | `no-heading-colon-label` | error | 「注意: 〜」「見出し：ラベル」のような、コロンでラベルを付けた見出し。`next.config.js:` のような空白を含まない前置きと、インラインコード内のコロンは許可 |
+| `no-trailing-colon` | error | 「結果は以下の通り：」のような、段落と箇条書きの行末のコロン。コロンのみの行（`:::` など）は対象外 |
+| `no-emoji` | error | 本文・見出し・箇条書きの絵文字。⌘ などのキーボード記号は対象外。引用・コード内は対象外 |
+| `no-em-dash` | error | 「——」（em ダッシュ・ホリゾンタルバー）の使用。句読点や助詞への置き換えを促す |
 | `no-plain-style-ending` | error | です・ます調に紛れ込んだ「だ」「だった」「こと」「すること」と、動詞の終止形（「出る」「する」など）。「である」は対象外 |
 | `no-enumeration-with-evaluation` | error | 中黒「・」の列挙や「ではなく」「と言っても」の対比と、「が重要です」「の方が単純です」のような評価の締めが同じ行にある文。「特に効く」は単独でも検出 |
 | `no-inline-enumeration` | warning | 中黒「・」で 3 つ以上を並べた行と「ではなく」「と言っても」の対比。評価の締めがある行は `no-enumeration-with-evaluation` が報告する |
@@ -60,6 +63,8 @@ textlint 15 以降が必要です。
 | `no-repeated-sentence-opening` | warning | 同じ段落で、連続する文が同じ「〜は、」の書き出しで始まる箇所 |
 | `max-sentence-initial-conjunction` | warning | 文頭の「さらに」「また」「加えて」が記事全体で 4 件以上（オプション `threshold`・`patterns`） |
 | `max-ni-oite` | warning | 「において」が記事全体で 3 件以上（オプション `threshold`） |
+| `max-list-ratio` | warning | 箇条書きの行が地の文の 25% 超（オプション `threshold`）。`- [タイトル](url)` の参照リンクの列は数えない |
+| `max-bold-density` | warning | 太字が地の文 1,000 字あたり 3 個超（オプション `threshold`） |
 | `prh-style-rules` | error | `dict/style-rules.yml` の語（LLM 口調、章立ての予告文、エンジニアスラング、表記ゆれなど）。[prh](https://github.com/prh/prh) の辞書として検査する |
 | `prh-meta-patterns` | error | `dict/meta-patterns.yml` の語（構造的メタ叙述、まとめ再掲、「以下の」などの候補）。候補を広く拾うため、`prh-style-rules` より誤検出が多い |
 
@@ -89,6 +94,12 @@ npm run build     # lib/ へビルド
 
 ルールを追加・変更するときは、先に `tests/` へ失敗するテストを書いてから実装します。
 `tests/preset.test.ts` はビルド済みの `lib/` を textlint CLI から preset として読み込む結合テストです。
+
+## 謝辞
+
+辞書の語彙リストと検出パターンの一部、および `max-bold-density`・`max-list-ratio` の判定基準は、
+[yomiyasu](https://github.com/nanaism/yomiyasu)（nanaism / ALGO ARTIS、MIT License）を参考にしています。
+ライセンスの表記は [NOTICE](NOTICE) を参照してください。
 
 ## ライセンス
 
