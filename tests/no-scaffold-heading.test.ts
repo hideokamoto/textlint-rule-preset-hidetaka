@@ -15,6 +15,19 @@ describe("no-scaffold-heading", () => {
     expect(await lint(rule, "## 📝 まとめ\n")).toHaveLength(1);
   });
 
+  it.each(["## 👋🏻 まとめ\n", "## 👩‍💻 まとめ\n"])(
+    "肌色修飾や ZWJ 結合の絵文字があっても検出する:「%s」",
+    async (markdown) => {
+      expect(await lint(rule, markdown)).toHaveLength(1);
+    },
+  );
+
+  it("インラインコードの外にある語の位置を報告する", async () => {
+    const messages = await lint(rule, "## `まとめ` まとめ\n");
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.column).toBe(10);
+  });
+
   it("検出位置は見出し内の語を指す", async () => {
     const messages = await lint(rule, "## 📝 まとめ\n");
     expect(messages[0]?.column).toBe(7);
@@ -28,6 +41,7 @@ describe("no-scaffold-heading", () => {
     "まとめ\n",
     "本文にまとめと書く。\n",
     "## `まとめ`\n",
+    "## ``まとめ`x``\n",
   ])("語だけでない・本文・コード内は検出しない:「%s」", async (markdown) => {
     expect(await lint(rule, markdown)).toHaveLength(0);
   });
