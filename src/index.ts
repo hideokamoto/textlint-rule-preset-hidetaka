@@ -73,7 +73,9 @@ const preset = {
     "no-english-boilerplate": true,
     "no-enumeration-with-evaluation": true,
     "no-heading-colon-label": true,
-    "no-inline-enumeration": { severity: "warning" },
+    // 「text() ではなく json() で」のような技術的な言い分けと修辞的な対比を区別できず、
+    // 残すべき書き方まで報告するため、既定では無効にする。利用者が有効にすれば使える。
+    "no-inline-enumeration": false,
     "no-koto-ending-list": true,
     "no-label-colon-list": { severity: "warning", minRun: 3 },
     "no-plain-style-ending": true,

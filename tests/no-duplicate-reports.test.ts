@@ -15,7 +15,10 @@ const allRules = Object.entries(preset.rules).map(([ruleId, rule]) => ({
   options: preset.rulesConfig[ruleId as keyof typeof preset.rulesConfig] as Record<string, unknown> | boolean,
 }));
 
-/** プリセットの全ルールを既定の設定で有効にして検査し、報告したルール名を返す。 */
+/**
+ * プリセットの全ルールを既定の設定で有効にして検査し、報告したルール名を返す。
+ * 既定で無効のルール（rulesConfig が false）も、利用者が有効にした場合に重複しないよう含めて検査する。
+ */
 async function reportingRules(markdown: string): Promise<string[]> {
   const rules = allRules.map(({ ruleId, rule, options }) => ({
     ruleId,

@@ -37,6 +37,18 @@ textlint 15 以降が必要です。
 }
 ```
 
+既定で無効のルール（重大度の列が「既定で無効」のもの）は、ルール名にオプションを指定すると有効になります。
+
+```json
+{
+  "rules": {
+    "preset-hidetaka": {
+      "no-inline-enumeration": { "severity": "warning" }
+    }
+  }
+}
+```
+
 報告される ruleId は `hidetaka/<ルール名>` です（例: `hidetaka/no-casual-ending`）。
 
 ## ルール
@@ -53,7 +65,7 @@ textlint 15 以降が必要です。
 | `no-em-dash` | error | 「——」（em ダッシュ・ホリゾンタルバー）の使用。句読点や助詞への置き換えを促す |
 | `no-plain-style-ending` | error | です・ます調に紛れ込んだ「だ」「だった」「こと」「すること」と、動詞の終止形（「出る」「する」など）。「である」は対象外 |
 | `no-enumeration-with-evaluation` | error | 中黒「・」の列挙や「ではなく」「と言っても」の対比と、「が重要です」「の方が単純です」のような評価の締めが同じ行にある文。「特に効く」は単独でも検出 |
-| `no-inline-enumeration` | warning | 中黒「・」で 3 つ以上を並べた行と「ではなく」「と言っても」の対比。評価の締めがある行は `no-enumeration-with-evaluation` が報告する |
+| `no-inline-enumeration` | 既定で無効 | 中黒「・」で 3 つ以上を並べた行と「ではなく」「と言っても」の対比。評価の締めがある行は `no-enumeration-with-evaluation` が報告する。「`text()` ではなく `json()` で」のような技術的な言い分けも区別せずに検出するため、既定では無効 |
 | `no-empty-evaluation` | warning | 「が重要です」「が鍵です」「の方が単純です」「ということです」「効果的です」「が効きます」のような評価の締め。列挙・対比がある行と「特に効く」は `no-enumeration-with-evaluation` が報告する |
 | `no-koto-ending-list` | error | 「〜すること。」で終わる短い項目が 3 つ以上続く箇条書き |
 | `no-label-colon-list` | warning | 「ラベル: 説明」形式の項目が続く箇条書き（オプション `minRun`、既定 3） |
