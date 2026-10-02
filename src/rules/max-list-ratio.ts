@@ -3,6 +3,7 @@
  * 最初の箇条書きの位置で 1 回だけ報告する。プリセットの既定は warning。
  *
  * フロントマター・コード・引用・表・画像・HTML の行は母数に含めない。
+ * 複数行の HTML ブロックや HTML コメントは、内側の行も含めて除く。
  * 「- [タイトル](https://…)」のような参照リンクの列は並列データのため数えない。
  * 「* * *」「- - -」「___」のような区切り線（thematic break）は箇条書きではなく、
  * 地の文でもないため、分子と母数のどちらにも含めない。
@@ -11,7 +12,7 @@
  * 比率の考え方は yomiyasu（https://github.com/nanaism/yomiyasu）を参考にした。
  */
 import type { TextlintRuleReporter } from "@textlint/types";
-import { codeRanges, MIN_PLAIN_CHARS, plainLines } from "../util/plain-lines";
+import { MIN_PLAIN_CHARS, metricsExcludedRanges, plainLines } from "../util/plain-lines";
 
 const LIST_ITEM = /^\s*([-*+]|\d{1,9}[.)])\s/;
 const LINK_ITEM = /^\s*[-*+]\s+\[.*?\]\(https?:\/\//;
@@ -25,7 +26,7 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   return {
     [Syntax.Document](node) {
-      const nonEmpty = plainLines(getSource(node), codeRanges(node)).filter(
+      const nonEmpty = plainLines(getSource(node), metricsExcludedRanges(node)).filter(
         (line) => line.text.trim().length > 0 && !THEMATIC_BREAK.test(line.text),
       );
       const chars = nonEmpty.reduce((sum, line) => sum + line.text.replace(/\s+/g, "").length, 0);

@@ -3,13 +3,14 @@
  * 最初の太字の位置で 1 回だけ報告する。プリセットの既定は warning。
  *
  * フロントマター・コード・引用・表・画像・HTML の行は母数に含めない。
+ * 複数行の HTML ブロックや HTML コメントは、内側の行も含めて除く。
  * 地の文が 300 字に満たない短い文書は判定しない。
  * 行頭の太字は no-bold-line-start が検出する。
  *
  * 密度の考え方は yomiyasu（https://github.com/nanaism/yomiyasu）を参考にした。
  */
 import type { TextlintRuleReporter } from "@textlint/types";
-import { codeRanges, MIN_PLAIN_CHARS, plainLines } from "../util/plain-lines";
+import { MIN_PLAIN_CHARS, metricsExcludedRanges, plainLines } from "../util/plain-lines";
 
 const BOLD = /\*\*[^*\n]+\*\*/g;
 
@@ -20,7 +21,9 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   return {
     [Syntax.Document](node) {
-      const lines = plainLines(getSource(node), codeRanges(node)).filter((line) => line.text.trim().length > 0);
+      const lines = plainLines(getSource(node), metricsExcludedRanges(node)).filter(
+        (line) => line.text.trim().length > 0,
+      );
       const chars = lines.reduce((sum, line) => sum + line.text.replace(/\s+/g, "").length, 0);
       let bolds = 0;
       let first: { index: number; length: number } | undefined;
