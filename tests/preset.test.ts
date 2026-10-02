@@ -38,20 +38,24 @@ const WARNING_RULES = [
   "max-ni-oite",
   "max-sentence-initial-conjunction",
   "no-empty-evaluation",
-  "no-inline-enumeration",
   "no-label-colon-list",
   "no-repeated-sentence-opening",
   "no-scaffold-heading",
 ];
+// 技術的な言い分け（「text() ではなく json() で」）も修辞的な対比と区別できないため、既定では無効にする。
+const DISABLED_RULES = ["no-inline-enumeration"];
 
 describe("preset の構造", () => {
   it("全ルールを rules に持つ", () => {
     expect(Object.keys(preset.rules).sort()).toEqual(RULE_NAMES);
   });
 
-  it("全ルールを rulesConfig で既定有効にする", () => {
+  it("既定で無効にするルール以外は、rulesConfig で既定有効にする", () => {
     expect(Object.keys(preset.rulesConfig).sort()).toEqual(RULE_NAMES);
-    expect(Object.values(preset.rulesConfig)).not.toContain(false);
+    const disabledRules = Object.entries(preset.rulesConfig)
+      .filter(([, config]) => config === false)
+      .map(([name]) => name);
+    expect(disabledRules.sort()).toEqual(DISABLED_RULES);
   });
 
   it("warning 扱いのルールだけ severity を warning にする", () => {
@@ -174,5 +178,16 @@ describe("textlint CLI から preset として読み込める", () => {
       { ruleId: "hidetaka/no-empty-evaluation", severity: 1 },
       { ruleId: "hidetaka/no-plain-style-ending", severity: 2 },
     ]);
+  });
+
+  it("既定で無効のルールは報告せず、利用者の .textlintrc で有効にできる", () => {
+    const markdown = "設定ではなく実装を直します。\n";
+    fs.writeFileSync(path.join(workDir, ".textlintrc.json"), JSON.stringify({ rules: { "preset-hidetaka": true } }));
+    expect(lintWithCli(markdown)).toEqual([]);
+    fs.writeFileSync(
+      path.join(workDir, ".textlintrc.json"),
+      JSON.stringify({ rules: { "preset-hidetaka": { "no-inline-enumeration": { severity: "warning" } } } }),
+    );
+    expect(lintWithCli(markdown)).toEqual([{ ruleId: "hidetaka/no-inline-enumeration", severity: 1 }]);
   });
 });
