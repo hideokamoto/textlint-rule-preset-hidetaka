@@ -5,6 +5,8 @@
  * フロントマター・コード・引用・表・画像・HTML の行は母数に含めない。
  * 複数行の HTML ブロックや HTML コメントは、内側の行も含めて除く。
  * 「- [タイトル](https://…)」のような参照リンクの列は並列データのため数えない。
+ * 「* * *」「- - -」「___」のような区切り線（thematic break）は箇条書きではなく、
+ * 地の文でもないため、分子と母数のどちらにも含めない。
  * 地の文が 300 字に満たない短い文書は判定しない。
  *
  * 比率の考え方は yomiyasu（https://github.com/nanaism/yomiyasu）を参考にした。
@@ -14,6 +16,8 @@ import { MIN_PLAIN_CHARS, metricsExcludedRanges, plainLines } from "../util/plai
 
 const LIST_ITEM = /^\s*([-*+]|\d{1,9}[.)])\s/;
 const LINK_ITEM = /^\s*[-*+]\s+\[.*?\]\(https?:\/\//;
+/** CommonMark の区切り線。0〜3 個の空白に続けて、同じ記号（-・*・_）が 3 個以上並ぶ行。記号の間には空白とタブを置ける。末尾の \r は CRLF の改行のため許す。 */
+const THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t\r]*$/;
 
 type Options = { threshold?: number };
 
@@ -23,7 +27,7 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
   return {
     [Syntax.Document](node) {
       const nonEmpty = plainLines(getSource(node), metricsExcludedRanges(node)).filter(
-        (line) => line.text.trim().length > 0,
+        (line) => line.text.trim().length > 0 && !THEMATIC_BREAK.test(line.text),
       );
       const chars = nonEmpty.reduce((sum, line) => sum + line.text.replace(/\s+/g, "").length, 0);
       const listLines = nonEmpty.filter((line) => LIST_ITEM.test(line.text) && !LINK_ITEM.test(line.text));
