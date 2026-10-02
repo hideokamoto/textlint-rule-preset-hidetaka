@@ -72,6 +72,16 @@ describe("max-list-ratio", () => {
     expect(await lint(maxListRatio, markdown, { threshold: 0.1 })).toHaveLength(1);
     expect(await lint(maxListRatio, markdown, { threshold: 0.5 })).toHaveLength(0);
   });
+
+  it("複数行の HTML コメント内の箇条書きは数えない", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n<!--\n- a\n- b\n- c\n- d\n-->\n`;
+    expect(await lint(maxListRatio, markdown)).toHaveLength(0);
+  });
+
+  it("複数行の HTML ブロック内の箇条書きは数えない", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n<div>\n- a\n- b\n- c\n- d\n</div>\n`;
+    expect(await lint(maxListRatio, markdown)).toHaveLength(0);
+  });
 });
 
 describe("max-bold-density", () => {
@@ -113,5 +123,18 @@ describe("max-bold-density", () => {
     const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n**a** **b**\n`;
     expect(await lint(maxBoldDensity, markdown, { threshold: 1 })).toHaveLength(1);
     expect(await lint(maxBoldDensity, markdown, { threshold: 20 })).toHaveLength(0);
+  });
+
+  it("複数行の HTML コメント内の太字は数えない", async () => {
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n<!--\n**a** **b** **c** **d**\n-->\n`;
+    expect(await lint(maxBoldDensity, markdown)).toHaveLength(0);
+  });
+
+  it("空行で区切られた <details> 内の Markdown の太字は数える", async () => {
+    // <details> と </details> の行は Html ノードになり除かれるが、空行で区切った中身は段落として描画される。
+    const markdown = `${PROSE}\n\n${PROSE}\n\n${PROSE}\n\n<details>\n<summary>補足</summary>\n\n**a** **b** **c** **d**\n\n</details>\n`;
+    const messages = await lint(maxBoldDensity, markdown);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.line).toBe(10);
   });
 });
