@@ -1,5 +1,7 @@
 # textlint-rule-preset-hidetaka
 
+[![npm version](https://img.shields.io/npm/v/textlint-rule-preset-hidetaka)](https://www.npmjs.com/package/textlint-rule-preset-hidetaka)
+
 日本語の技術文章（です・ます調）向けの textlint ルールプリセットです。
 文末表現・見出しの書き方と、LLM が書きがちな言い回しを検出します。
 
@@ -87,15 +89,34 @@ prh ルールの多くは、置換先（`expected`）が「（具体的な内容
 ## 開発
 
 ```sh
-npm install
-npm test          # vitest
-npm run check     # Biome（lint と format の検査）
-npm run typecheck # TypeScript の型検査
-npm run build     # lib/ へビルド
+pnpm install
+pnpm test          # vitest
+pnpm run check     # Biome（lint と format の検査）
+pnpm run typecheck # TypeScript の型検査
+pnpm run build     # lib/ へビルド
 ```
 
 ルールを追加・変更するときは、先に `tests/` へ失敗するテストを書いてから実装します。
 `tests/preset.test.ts` はビルド済みの `lib/` を textlint CLI から preset として読み込む結合テストです。
+
+## リリース
+
+リリースは CircleCI が自動で行います。`feat:` / `fix:` などの Conventional Commits 形式の PR を
+main にマージすると、[release-please](https://github.com/googleapis/release-please) が
+版上げコミット・Git タグ・GitHub Release を作成し、続けて npm Trusted Publishing（OIDC）で
+`npm publish` まで実行します。手動でのタグ付け・`npm publish` は不要です。
+
+| コミット例 | バージョン bump |
+| --- | --- |
+| `fix: ...` | patch |
+| `feat: ...` | minor |
+| `feat!: ...` / `fix!: ...` | major |
+| `chore:` / `ci:` / `docs:` / `test:` | リリースしない |
+
+パイプラインの定義は
+[circleci-configurations の `workflows/publish/npm-polyrepo-release-please.yaml`](https://github.com/hideokamoto/circleci-configurations/blob/main/workflows/publish/npm-polyrepo-release-please.yaml)
+を Config Source として共有利用しています（手順の詳細は同リポジトリの
+[workflows/publish/docs/release.md](https://github.com/hideokamoto/circleci-configurations/blob/main/workflows/publish/docs/release.md)）。
 
 ## 謝辞
 
