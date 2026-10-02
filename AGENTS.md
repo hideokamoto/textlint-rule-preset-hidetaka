@@ -50,6 +50,14 @@ release-please は Conventional Commits しか見ない。**PR タイトルを
 判定対象になる）。`chore:` / `docs:` / `ci:` / `test:` だけのマージはリリースされない。
 過去のコミットは日本語の自由記述だが、これは移行前の履歴であり倣わないこと。
 
+**コミットメッセージは必ず Conventional Commits 形式で書くこと。**
+`git commit` 時に husky の `commit-msg` フックが commitlint（
+`@commitlint/config-conventional`、設定は `commitlint.config.mjs`）を実行し、
+形式外のメッセージは拒否される。フックに失敗したら type/scope/subject を
+修正して再コミットする。`--no-verify` で回避しない。
+なお squash マージの subject = PR タイトルはこのフックの適用外なので、
+PR 作成時のタイトル記入が最終防衛線になる。
+
 ### やってはいけないこと
 
 - `package.json` の `version` を手で上げない（release-please が管理）

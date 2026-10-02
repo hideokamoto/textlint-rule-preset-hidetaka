@@ -36,18 +36,22 @@
     "lint": "biome check .",
     "check": "biome check .",
     "check:fix": "biome check --write .",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "prepare": "husky"
   },
   "peerDependencies": {
     "textlint": ">=15.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
     "@textlint/ast-node-types": "^15.8.0",
     "@textlint/kernel": "^15.8.0",
     "@textlint/textlint-plugin-markdown": "^15.8.0",
     "@textlint/types": "^15.8.0",
     "@types/node": "^26.6.3",
+    "husky": "^9.1.7",
     "textlint": "^15.8.0",
     "typescript": "^7.0.2",
     "vite": "8.3.1",
