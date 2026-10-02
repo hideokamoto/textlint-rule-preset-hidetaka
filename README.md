@@ -104,7 +104,9 @@ pnpm run build     # lib/ へビルド
 リリースは CircleCI が自動で行います。`feat:` / `fix:` などの Conventional Commits 形式の PR を
 main にマージすると、[release-please](https://github.com/googleapis/release-please) が
 版上げコミット・Git タグ・GitHub Release を作成し、続けて npm Trusted Publishing（OIDC）で
-`npm publish` まで実行します。手動でのタグ付け・`npm publish` は不要です。
+`npm publish` まで実行します。
+`package.json` の `version` と `CHANGELOG.md` は release-please が管理するため、
+手動での版上げ・タグ付け・`npm publish` はしないでください。
 
 | コミット例 | バージョン bump |
 | --- | --- |
