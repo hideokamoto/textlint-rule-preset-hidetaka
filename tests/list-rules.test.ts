@@ -29,6 +29,22 @@ describe("no-label-colon-list", () => {
   it("途中に「ラベル: 説明」でない項目があれば連続が途切れる", async () => {
     expect(await lint(noLabelColonList, "- key: one\n- 説明だけの項目\n- key: two\n- key: three\n")).toHaveLength(0);
   });
+
+  it.each([
+    ["URL だけの項目", "- https://example.com/a\n- https://example.com/b\n- https://example.com/c\n"],
+    [
+      "リンクの項目",
+      "- [公式](https://example.com/a)\n- [仕様](https://example.com/b)\n- [記事](https://example.com/c)\n",
+    ],
+    ["URL を含む項目", "- 公式 https://example.com/a\n- 仕様 https://example.com/b\n- 記事 https://example.com/c\n"],
+  ])("URL のスキームのコロンをラベルの区切りとみなさない（%s）", async (_, markdown) => {
+    expect(await lint(noLabelColonList, markdown)).toHaveLength(0);
+  });
+
+  it("説明が URL の「ラベル: URL」の項目は検出する", async () => {
+    const markdown = "- 公式: https://example.com/a\n- 仕様: https://example.com/b\n- 記事: https://example.com/c\n";
+    expect(await lint(noLabelColonList, markdown)).toHaveLength(1);
+  });
 });
 
 describe("引用の中の箇条書き", () => {
