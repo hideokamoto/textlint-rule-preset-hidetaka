@@ -113,24 +113,31 @@ pnpm run build     # lib/ へビルド
 
 ## リリース
 
-リリースは CircleCI が自動で行います。`feat:` / `fix:` などの Conventional Commits 形式の PR を
-main にマージすると、[release-please](https://github.com/googleapis/release-please) が
-版上げコミット・Git タグ・GitHub Release を作成し、続けて npm Trusted Publishing（OIDC）で
-`npm publish` まで実行します。
-`package.json` の `version` と `CHANGELOG.md` は release-please が管理するため、
-手動での版上げ・タグ付け・`npm publish` はしないでください。
+リリースは CircleCI が自動で行います。Conventional Commits 形式の PR を main にマージすると、
+[semantic-release](https://github.com/semantic-release/semantic-release) が前回のリリースタグ以降の
+コミットから次の版を判定し、Git タグの push、npm Trusted Publishing（OIDC）での `npm publish`、
+GitHub Release の作成までを続けて実行します。Release PR はありません。
 
 | コミット例 | バージョン bump |
 | --- | --- |
-| `fix: ...` | patch |
+| `fix: ...` / `perf: ...` | patch |
 | `feat: ...` | minor |
-| `feat!: ...` / `fix!: ...` | major |
+| `feat!: ...` / `fix!: ...` / 本文に `BREAKING CHANGE:` | major |
 | `chore:` / `ci:` / `docs:` / `test:` | リリースしない |
 
+- `package.json` の `version` と `CHANGELOG.md` は自動更新されません。公開された版は
+  Git タグと [GitHub Releases](https://github.com/hideokamoto/textlint-rule-preset-hidetaka/releases) が正です。
+- タグを手で打ったり、`npm publish` を手で実行したりしないでください。
+- コミット本文に `BREAKING CHANGE:` を意図せず書かないでください。書くと major 版が自動で公開されます。
+
+タグの push 後に npm 公開だけが失敗した場合は、同じコミットを再実行しても「リリース済み」と判定されて
+公開されません。`npm view textlint-rule-preset-hidetaka@<版>` でその版が npm に存在するかを確認し、
+存在しなければ `git push origin :refs/tags/v<版>` でタグを削除してから release ジョブを再実行してください。
+
 パイプラインの定義は
-[circleci-configurations の `workflows/publish/npm-polyrepo-release-please.yaml`](https://github.com/hideokamoto/circleci-configurations/blob/main/workflows/publish/npm-polyrepo-release-please.yaml)
-を Config Source として共有利用しています（手順の詳細は同リポジトリの
-[workflows/publish/docs/release.md](https://github.com/hideokamoto/circleci-configurations/blob/main/workflows/publish/docs/release.md)）。
+[circleci-configurations の `workflows/publish/npm-polyrepo-semantic-release.yaml`](https://github.com/hideokamoto/circleci-configurations/blob/main/workflows/publish/npm-polyrepo-semantic-release.yaml)
+を Config Source として共有利用しています（復旧手順の詳細は同リポジトリの
+[workflows/publish/README.md の「公開が途中で失敗したら（semantic-release 版）」](https://github.com/hideokamoto/circleci-configurations/blob/main/workflows/publish/README.md#公開が途中で失敗したらsemantic-release-版)）。
 
 ## 謝辞
 

@@ -37,17 +37,26 @@ pnpm run build     # lib/ へ出力（publish 対象。gitignore 済み）
 main への push をトリガーに CircleCI パイプライン **"npm publish"** が走る。
 
 - **Config Source**: `hideokamoto/circleci-configurations` の
-  `workflows/publish/npm-polyrepo-release-please.yaml`（このリポジトリには YAML を置かない）
-- **流れ**: `test` ジョブ → `release` ジョブで release-please（Conventional Commits から
-  版上げコミット・`v*` タグ・GitHub Release を作成）→ 同じジョブ内で npm Trusted
-  Publishing（OIDC）により `npm publish`
+  `workflows/publish/npm-polyrepo-semantic-release.yaml`（このリポジトリには YAML を置かない）
+- **流れ**: `test` ジョブ → `release` ジョブで semantic-release（`.releaserc.json`）が
+  前回の `v*` タグ以降の Conventional Commits から次の版を判定 → `v*` タグを push →
+  npm Trusted Publishing（OIDC）で `npm publish` → GitHub Release を作成
+- **Release PR は無い**。main へのマージがそのままリリースになる。CI は main に push しない
+  （push するのはタグだけ）
 - **トリガー**: `default-branch-pushes`（main への push のみ）
 
 ### コミット規約（重要）
 
-release-please は Conventional Commits しか見ない。**PR タイトルを
+semantic-release は Conventional Commits しか見ない。**PR タイトルを
 `feat:` / `fix:` / `feat!:` 等にして squash マージする**（マージコミットの subject が
-判定対象になる）。`chore:` / `docs:` / `ci:` / `test:` だけのマージはリリースされない。
+判定対象になる）。
+
+- `feat:` → minor
+- `fix:` / `perf:` → patch
+- `feat!:` または本文に `BREAKING CHANGE:` → major
+- `chore:` / `docs:` / `ci:` / `test:` だけのマージはリリースされない
+
+**コミット本文に `BREAKING CHANGE:` を意図せず書かない。** 書くと major 版が自動で公開される。
 過去のコミットは日本語の自由記述だが、これは移行前の履歴であり倣わないこと。
 
 **コミットメッセージは必ず Conventional Commits 形式で書くこと。**
@@ -60,10 +69,10 @@ PR 作成時のタイトル記入が最終防衛線になる。
 
 ### やってはいけないこと
 
-- `package.json` の `version` を手で上げない（release-please が管理）
+- `package.json` の `version` は自動更新されない。版は Git タグ（`v*`）と GitHub Releases が正。
+  手で上げない（npm に出る `package.json` の版はジョブ内で書き換えられたもの）
 - `git tag` / `npm version` / `npm publish` / `np` を手動で実行しない
-- `CHANGELOG.md` を手で編集しない（release-please が生成・追記する）
-- `.release-please-manifest.json` が最終リリースバージョンの正。手で触らない
+- `CHANGELOG.md` は自動更新されない（0.1.0 までの履歴のみ）。以降のリリースノートは GitHub Releases に載る
 
 ## CI 構成
 
@@ -76,8 +85,9 @@ PR 作成時のタイトル記入が最終防衛線になる。
 
 | 症状 | 確認先 |
 | --- | --- |
-| publish が走らない | マージしたコミットが `feat:`/`fix:` 系か。manifest のバージョンが最新タグと一致するか |
-| release-please が GitHub API 403 | `github` Context の `GITHUB_TOKEN`（fine-grained PAT）に `contents:write` + `pull_requests:read` があり、対象リポジトリがスコープに含まれるか |
+| publish が走らない | マージしたコミットが `feat:`/`fix:`/`perf:` 系か。前回の `v*` タグが main の履歴上にあるか |
+| タグ push 後に npm 公開が失敗した | 同じコミットの再実行では「リリース済み」と判定され公開されない。`npm view textlint-rule-preset-hidetaka@<版>` で存在を確認し、存在しなければ `git push origin :refs/tags/v<版>` でタグを削除してから release ジョブを再実行する |
+| semantic-release が GitHub API 403 / タグ push 失敗 | `github` Context の `GITHUB_TOKEN`（fine-grained PAT）に `contents:write` があり、対象リポジトリがスコープに含まれるか |
 | npm publish が ENEEDAUTH | npmjs.com の Trusted Publisher（CircleCI）登録（Org/Project/Pipeline definition ID、Context IDs = npm-publish-guard）。CircleCI では npm >= 11.11.0 が必要（cimg/node:24.21 で充足） |
 
 ## セットアップ参照情報（再設定用）
