@@ -8,11 +8,13 @@ import noBoldLineStart from "./rules/no-bold-line-start";
 import noCasualEnding from "./rules/no-casual-ending";
 import noCodeBlockAfterIntro from "./rules/no-code-block-after-intro";
 import noConsecutiveSameEnding from "./rules/no-consecutive-same-ending";
+import noCountPreview from "./rules/no-count-preview";
 import noEmDash from "./rules/no-em-dash";
 import noEmoji from "./rules/no-emoji";
 import noEmptyEvaluation from "./rules/no-empty-evaluation";
 import noEnglishBoilerplate from "./rules/no-english-boilerplate";
 import noEnumerationWithEvaluation from "./rules/no-enumeration-with-evaluation";
+import noFragmentRun from "./rules/no-fragment-run";
 import noHeadingColonLabel from "./rules/no-heading-colon-label";
 import noInlineEnumeration from "./rules/no-inline-enumeration";
 import noKotoEndingList from "./rules/no-koto-ending-list";
@@ -40,11 +42,13 @@ const preset = {
     "no-casual-ending": noCasualEnding,
     "no-code-block-after-intro": noCodeBlockAfterIntro,
     "no-consecutive-same-ending": noConsecutiveSameEnding,
+    "no-count-preview": noCountPreview,
     "no-em-dash": noEmDash,
     "no-emoji": noEmoji,
     "no-empty-evaluation": noEmptyEvaluation,
     "no-english-boilerplate": noEnglishBoilerplate,
     "no-enumeration-with-evaluation": noEnumerationWithEvaluation,
+    "no-fragment-run": noFragmentRun,
     "no-heading-colon-label": noHeadingColonLabel,
     "no-inline-enumeration": noInlineEnumeration,
     "no-koto-ending-list": noKotoEndingList,
@@ -67,11 +71,13 @@ const preset = {
     "no-casual-ending": true,
     "no-code-block-after-intro": true,
     "no-consecutive-same-ending": true,
+    "no-count-preview": { severity: "warning" },
     "no-em-dash": true,
     "no-emoji": true,
     "no-empty-evaluation": { severity: "warning" },
     "no-english-boilerplate": true,
     "no-enumeration-with-evaluation": true,
+    "no-fragment-run": { severity: "warning" },
     "no-heading-colon-label": true,
     // 「text() ではなく json() で」のような技術的な言い分けと修辞的な対比を区別できず、
     // 残すべき書き方まで報告するため、既定では無効にする。利用者が有効にすれば使える。
