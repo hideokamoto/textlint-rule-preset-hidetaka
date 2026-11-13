@@ -1,5 +1,6 @@
 このプロジェクトの dict/ 内の語彙リストと検出パターンの一部、
-および太字密度・箇条書き比率の判定基準は、yomiyasu を参考にしています。
+太字密度・箇条書き比率の判定基準、数の予告（no-count-preview）と
+評価の語だけの短い文の連続（no-fragment-run）の判定式は、yomiyasu を参考にしています。
 
 yomiyasu
 https://github.com/nanaism/yomiyasu

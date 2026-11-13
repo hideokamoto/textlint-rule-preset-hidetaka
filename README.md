@@ -67,6 +67,8 @@ textlint 15 以降が必要です。
 | `no-enumeration-with-evaluation` | error | 中黒「・」の列挙や「ではなく」「と言っても」の対比と、「が重要です」「の方が単純です」のような評価の締めが同じ行にある文。「特に効く」は単独でも検出 |
 | `no-inline-enumeration` | 既定で無効 | 中黒「・」で 3 つ以上を並べた行と「ではなく」「と言っても」の対比。評価の締めがある行は `no-enumeration-with-evaluation` が報告する。「`text()` ではなく `json()` で」のような技術的な言い分けも区別せずに検出するため、既定では無効 |
 | `no-empty-evaluation` | warning | 「が重要です」「が鍵です」「の方が単純です」「ということです」「効果的です」「が効きます」のような評価の締め。列挙・対比がある行と「特に効く」は `no-enumeration-with-evaluation` が報告する |
+| `no-count-preview` | warning | 「重要なポイントは3つです」「理由は三つあります」のような、続く項目の数だけを先に告げる予告。数は 3 に限る（「対処方法は2つあります」のような案内は検出しない）。「以下の3つの観点」は `prh-meta-patterns` が「以下の」として報告する |
+| `no-fragment-run` | warning | 「速い。軽い。安い。」のような、1〜4 字の短い文が 3 つ以上続く箇所。書き手が意図した間や言葉遊び（「たぶん。きっと。おそらく。」）も検出するため warning にしている。かぎかっこの中は伏せて数える。「便利です。簡単です。安全です。」のような「です」「ます」の文は `no-consecutive-same-ending` が報告する |
 | `no-koto-ending-list` | error | 「〜すること。」で終わる短い項目が 3 つ以上続く箇条書き |
 | `no-label-colon-list` | warning | 「ラベル: 説明」形式の項目が続く箇条書き（オプション `minRun`、既定 3） |
 | `no-code-block-after-intro` | error | 「本記事では〜紹介します。」の直後に説明なしで始まるコードブロック |
@@ -141,7 +143,7 @@ GitHub Release の作成までを続けて実行します。Release PR はあり
 
 ## 謝辞
 
-辞書の語彙リストと検出パターンの一部、および `max-bold-density`・`max-list-ratio` の判定基準は、
+辞書の語彙リストと検出パターンの一部、`max-bold-density`・`max-list-ratio` の判定基準、`no-count-preview`・`no-fragment-run` の判定式は、
 [yomiyasu](https://github.com/nanaism/yomiyasu)（nanaism / ALGO ARTIS、MIT License）を参考にしています。
 ライセンスの表記は [NOTICE](NOTICE) を参照してください。
 
