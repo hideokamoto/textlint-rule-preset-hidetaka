@@ -9,6 +9,9 @@
     "japanese"
   ],
   "homepage": "https://github.com/hideokamoto/textlint-rule-preset-hidetaka",
+  "bugs": {
+    "url": "https://github.com/hideokamoto/textlint-rule-preset-hidetaka/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hideokamoto/textlint-rule-preset-hidetaka.git"
