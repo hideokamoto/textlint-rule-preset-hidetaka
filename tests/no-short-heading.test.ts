@@ -46,6 +46,10 @@ describe("no-short-heading", () => {
     expect(await lint(rule, "## ⏏操作\n")).toHaveLength(0);
   });
 
+  it("異体字セレクターのような見えない文字は数えない", async () => {
+    expect(await lint(rule, "## ⏏\uFE0E操\n")).toHaveLength(1);
+  });
+
   it("画像だけの見出しは検出しない", async () => {
     expect(await lint(rule, "## ![図](https://example.com/a.png)\n")).toHaveLength(0);
   });

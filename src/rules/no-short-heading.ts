@@ -16,6 +16,9 @@ type Options = { maxLength?: number };
 
 const DEFAULT_MAX_LENGTH = 2;
 
+// 異体字セレクターや結合文字を 1 文字に含めて、見た目どおりに数える。
+const GRAPHEMES = new Intl.Segmenter("ja", { granularity: "grapheme" });
+
 /** ノードの子孫にある本文とインラインコードの文字を、出現順につなげて返す。 */
 function visibleText(node: TxtNode): string {
   if (node.type === "Str" || node.type === "Code") {
@@ -36,7 +39,7 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
         return;
       }
       const text = removeEmoji(visibleText(node)).trim();
-      const length = Array.from(text).length;
+      const length = [...GRAPHEMES.segment(text)].length;
       if (length === 0 || length > maxLength) {
         return;
       }
