@@ -49,6 +49,17 @@ describe("プリセット全体で、1 つの問題を 1 つのルールだけ�
     ["以下の3つの観点で比べます。", "prh-meta-patterns"],
     ["寒い。暗い。遠い。", "no-fragment-run"],
     ["便利です。簡単です。安全です。", "no-consecutive-same-ending"],
+    ["## [付録] 設定の一覧", "no-heading-bracket-label"],
+    ["## [補足]: 設定の一覧", "no-heading-colon-label"],
+    ["## 対応", "no-short-heading"],
+    ["## 🚀", "no-emoji"],
+    ["## 前提", "prh-style-rules"],
+    ["# 前提", "no-short-heading"],
+    ["面白いことに、設定は不要でした。", "prh-style-rules"],
+    ["第一に、設定を確認します。", "prh-style-rules"],
+    ["原則は3つあります。", "prh-style-rules"],
+    ["設定を分けておく、という判断です。", "prh-style-rules"],
+    ["遅延の真因を調べます。", "prh-meta-patterns"],
   ])("「%s」は %s だけが報告する", async (markdown, ruleId) => {
     expect(await reportingRules(markdown)).toEqual([ruleId]);
   });

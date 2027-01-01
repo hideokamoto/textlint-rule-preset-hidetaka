@@ -3,11 +3,45 @@ import rule from "../src/rules/no-casual-ending";
 import { lint } from "./helpers";
 
 describe("no-casual-ending", () => {
-  it.each(["ですね", "ですよね", "だったんです", "なんですよ"])("文末の「%s」を検出する", async (ending) => {
-    const messages = await lint(rule, `これは便利${ending}。\n`);
+  it.each(["ですね", "ですよね", "でしたね", "だったんです", "なんですよ", "なんです", "ですよ"])(
+    "文末の「%s」を検出する",
+    async (ending) => {
+      const messages = await lint(rule, `これは便利${ending}。\n`);
+      expect(messages).toHaveLength(1);
+      expect(messages[0]?.message).toContain(`「${ending}」`);
+    },
+  );
+
+  it.each([
+    ["設定を変えるだけで直りますね。", "ますね"],
+    ["設定を変えると直りますよね。", "ますよね"],
+    ["設定を変えたら直りましたね。", "ましたね"],
+    ["設定を変えると直りますよ。", "ますよ"],
+    ["設定を変えてみましょうか。", "みましょうか"],
+  ])("「%s」の文末を検出する", async (markdown, ending) => {
+    const messages = await lint(rule, `${markdown}\n`);
     expect(messages).toHaveLength(1);
     expect(messages[0]?.message).toContain(`「${ending}」`);
   });
+
+  it("「なんですよ」は「ですよ」としては報告せず、長い方だけを 1 件で報告する", async () => {
+    const messages = await lint(rule, "これが原因なんですよ。\n");
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain("「なんですよ」");
+    expect(messages[0]?.column).toBe(6);
+  });
+
+  it("同じ段落の別の文末は、それぞれ報告する", async () => {
+    const messages = await lint(rule, "これが原因なんですよ。設定で直りますよ。\n");
+    expect(messages.map((message) => message.column)).toEqual([6, 17]);
+  });
+
+  it.each(["そうですよと答えました。", "直りますよう調整します。", "試してみましょう。"])(
+    "「%s」は検出しない",
+    async (markdown) => {
+      expect(await lint(rule, `${markdown}\n`)).toHaveLength(0);
+    },
+  );
 
   it("検出位置は文末表現の先頭を指す", async () => {
     const messages = await lint(rule, "これは便利ですね。\n");

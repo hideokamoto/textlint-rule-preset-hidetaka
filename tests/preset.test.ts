@@ -22,6 +22,7 @@ const RULE_NAMES = [
   "no-english-boilerplate",
   "no-enumeration-with-evaluation",
   "no-fragment-run",
+  "no-heading-bracket-label",
   "no-heading-colon-label",
   "no-inline-enumeration",
   "no-koto-ending-list",
@@ -29,6 +30,7 @@ const RULE_NAMES = [
   "no-plain-style-ending",
   "no-repeated-sentence-opening",
   "no-scaffold-heading",
+  "no-short-heading",
   "no-sub-numbering",
   "no-trailing-colon",
   "prh-meta-patterns",
@@ -45,6 +47,7 @@ const WARNING_RULES = [
   "no-label-colon-list",
   "no-repeated-sentence-opening",
   "no-scaffold-heading",
+  "no-short-heading",
 ];
 // 技術的な言い分け（「text() ではなく json() で」）も修辞的な対比と区別できないため、既定では無効にする。
 const DISABLED_RULES = ["no-inline-enumeration"];

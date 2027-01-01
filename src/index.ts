@@ -15,6 +15,7 @@ import noEmptyEvaluation from "./rules/no-empty-evaluation";
 import noEnglishBoilerplate from "./rules/no-english-boilerplate";
 import noEnumerationWithEvaluation from "./rules/no-enumeration-with-evaluation";
 import noFragmentRun from "./rules/no-fragment-run";
+import noHeadingBracketLabel from "./rules/no-heading-bracket-label";
 import noHeadingColonLabel from "./rules/no-heading-colon-label";
 import noInlineEnumeration from "./rules/no-inline-enumeration";
 import noKotoEndingList from "./rules/no-koto-ending-list";
@@ -22,6 +23,7 @@ import noLabelColonList from "./rules/no-label-colon-list";
 import noPlainStyleEnding from "./rules/no-plain-style-ending";
 import noRepeatedSentenceOpening from "./rules/no-repeated-sentence-opening";
 import noScaffoldHeading from "./rules/no-scaffold-heading";
+import noShortHeading from "./rules/no-short-heading";
 import noSubNumbering from "./rules/no-sub-numbering";
 import noTrailingColon from "./rules/no-trailing-colon";
 import prh from "./rules/prh";
@@ -48,6 +50,7 @@ const rules = {
   "no-english-boilerplate": noEnglishBoilerplate,
   "no-enumeration-with-evaluation": noEnumerationWithEvaluation,
   "no-fragment-run": noFragmentRun,
+  "no-heading-bracket-label": noHeadingBracketLabel,
   "no-heading-colon-label": noHeadingColonLabel,
   "no-inline-enumeration": noInlineEnumeration,
   "no-koto-ending-list": noKotoEndingList,
@@ -55,6 +58,7 @@ const rules = {
   "no-plain-style-ending": noPlainStyleEnding,
   "no-repeated-sentence-opening": noRepeatedSentenceOpening,
   "no-scaffold-heading": noScaffoldHeading,
+  "no-short-heading": noShortHeading,
   "no-sub-numbering": noSubNumbering,
   "no-trailing-colon": noTrailingColon,
   "prh-style-rules": prh,
@@ -78,6 +82,7 @@ const rulesConfig = {
   "no-english-boilerplate": true,
   "no-enumeration-with-evaluation": true,
   "no-fragment-run": { severity: "warning" },
+  "no-heading-bracket-label": true,
   "no-heading-colon-label": true,
   // 「text() ではなく json() で」のような技術的な言い分けと修辞的な対比を区別できず、
   // 残すべき書き方まで報告するため、既定では無効にする。利用者が有効にすれば使える。
@@ -87,6 +92,7 @@ const rulesConfig = {
   "no-plain-style-ending": true,
   "no-repeated-sentence-opening": { severity: "warning" },
   "no-scaffold-heading": { severity: "warning" },
+  "no-short-heading": { severity: "warning", maxLength: 2 },
   "no-sub-numbering": true,
   "no-trailing-colon": true,
   "prh-style-rules": { rulePaths: [dictPath("style-rules.yml")] },
