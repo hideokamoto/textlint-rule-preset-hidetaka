@@ -73,6 +73,9 @@ describe("no-short-heading", () => {
     // 強調・コード・リンクの中は prh-style-rules が見出しの「前提」として照合しないため、ここで報告する。
     expect(await lint(rule, "## **前提**\n")).toHaveLength(1);
     expect(await lint(rule, "## `前提`\n")).toHaveLength(1);
+    // 絵文字が付いた「前提」も prh-style-rules は照合しない。
+    expect(await lint(rule, "## 前提🎉\n")).toHaveLength(1);
+    expect(await lint(rule, "## 🎉 前提\n")).toHaveLength(1);
   });
 
   it("本文の短い段落は検出しない", async () => {

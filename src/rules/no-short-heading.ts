@@ -4,7 +4,7 @@
  * 2 文字の見出しは、目次だけを見ても何についての節かがわからない。
  * 文字数は読者に見える文字で数える。リンクの URL と強調の記号は含めず、インラインコードは中身を数える。
  * 絵文字は数えない（no-emoji が報告する）。絵文字や画像だけの見出しは対象外。
- * 深さ 2〜3 の見出しに装飾なしで書いた「前提」は、prh-style-rules が「事前準備」への書き換えとして報告するため対象外。
+ * 深さ 2〜3 の見出しに装飾も絵文字もなしで書いた「前提」は、prh-style-rules が「事前準備」への書き換えとして報告するため対象外。
  *
  * オプション: `{ maxLength: number }`（既定 2）。この文字数以下の見出しを報告する。
  */
@@ -43,8 +43,9 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
       if (length === 0 || length > maxLength) {
         return;
       }
-      const isPlainText = first === last && first.type === Syntax.Str;
-      if (text === "前提" && isPlainText && (node.depth === 2 || node.depth === 3)) {
+      const isPlainPrerequisite =
+        first === last && first.type === Syntax.Str && (first as { value?: string }).value?.trim() === "前提";
+      if (isPlainPrerequisite && (node.depth === 2 || node.depth === 3)) {
         return;
       }
       report(
