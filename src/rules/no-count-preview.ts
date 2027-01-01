@@ -3,7 +3,7 @@
  * 項目を読めば数は分かるため、予告の文は中身とまとめるか削る。数に合わせて項目を足したり削ったりはしない。
  * プリセットの既定は warning。
  *
- * 対象は「ポイント・理由・観点・コツ・方法」が「3つです」「3つあります」と続く形。
+ * 対象は「ポイント・理由・観点・コツ・方法・原則」が「3つです」「3つあります」と続く形。
  * 「以下の3つの観点」の形は、prh-meta-patterns が「以下の」を報告するため、このルールでは検出しない（1 つの問題を 2 つのルールが報告しないため）。
  * 判定式は yomiyasu（https://github.com/nanaism/yomiyasu、MIT License）の count_declaration を移したもので、
  * 数は 3（3・三・３）に限る。「対処方法は2つあります」のような技術文書の案内を誤検出しないため、ほかの数には広げない。
@@ -13,7 +13,7 @@ import type { TextlintRuleReporter } from "@textlint/types";
 import { RuleHelper } from "textlint-rule-helper";
 import { maskedSource, splitLines } from "../util/prose";
 
-const COUNT_PREVIEW = /(?:ポイント|理由|観点|コツ|方法)は(?:3|三|３)つ(?:です|あります)/g;
+const COUNT_PREVIEW = /(?:ポイント|理由|観点|コツ|方法|原則)は(?:3|三|３)つ(?:です|あります)/g;
 
 const reporter: TextlintRuleReporter = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;

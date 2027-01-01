@@ -60,6 +60,28 @@ describe("no-empty-evaluation", () => {
     expect(messages[0]?.message).toContain("「が重要です」");
   });
 
+  it.each([
+    ["ビルドが遅くなるのは当然です。", "のは当然です"],
+    ["原因はこの 1 点に集約されます。", "点に集約され"],
+    ["手作業も悪くない方法です。", "悪くない方法"],
+    ["選ぶ基準は明確です。", "基準は明確です"],
+    ["示しているのは確認の重要性です。", "の重要性です"],
+    ["手間が減るというのが大きいです。", "というのが大きい"],
+    ["これで変換処理の役割は終了です。", "の役割は終了です"],
+    ["更新への不安は消えます。", "不安は消え"],
+  ])("「%s」の「%s」を検出する", async (markdown, evaluation) => {
+    const messages = await lint(noEmptyEvaluation, `${markdown}\n`);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain(`「${evaluation}」`);
+  });
+
+  it.each(["当然ですが、設定が要ります。", "ログはサーバー側に集約されます。", "答えは明確です。"])(
+    "「%s」は評価の締めとみなさない",
+    async (markdown) => {
+      expect(await lint(noEmptyEvaluation, `${markdown}\n`)).toHaveLength(0);
+    },
+  );
+
   it("「効くと」「効くほど」は評価の締めとみなさない", async () => {
     expect(await lint(noEmptyEvaluation, "キャッシュが効くと速くなります。\n")).toHaveLength(0);
   });

@@ -4,6 +4,7 @@
  * 置き換え後の文字列で見つけた位置をそのまま報告位置に使える。
  */
 import type { TxtNode } from "@textlint/ast-node-types";
+import { KEYBOARD_SYMBOLS } from "./keyboard-symbols";
 import { codeRanges, maskRanges } from "./plain-lines";
 
 // 絵文字をシーケンス単位で扱う。RGI_Emoji は国旗・キーキャップ・肌色修飾・ZWJ 結合を 1 つの単位として照合し、
@@ -15,6 +16,11 @@ const EMOJI_SEQUENCE = new RegExp("\\p{RGI_Emoji}|\\p{Extended_Pictographic}\\uF
 /** 見出しノードの原文から、インラインコードを空白で塗りつぶした文字列を返す。 */
 export function headingSource(node: TxtNode, source: string): string {
   return maskRanges(source, codeRanges(node));
+}
+
+/** 文字列から絵文字シーケンスを取り除く。キーボード記号は残す。文字数を数えるときに使う（位置は保たない）。 */
+export function removeEmoji(text: string): string {
+  return text.replace(EMOJI_SEQUENCE, (match) => (KEYBOARD_SYMBOLS.has(match) ? match : ""));
 }
 
 /** 文字列内の絵文字シーケンスを、同じ長さの空白に置き換える。 */
