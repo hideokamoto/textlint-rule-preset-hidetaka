@@ -8,6 +8,7 @@
  */
 import type { TextlintRuleReporter } from "@textlint/types";
 import { RuleHelper } from "textlint-rule-helper";
+import { KEYBOARD_SYMBOLS } from "../util/keyboard-symbols";
 
 // 絵文字をシーケンス単位で検出する。RGI_Emoji は国旗・ZWJ 結合・肌色修飾・異体字セレクター付きの
 // 絵文字を 1 つの単位として扱う。異体字セレクターのない単独の絵記号は、絵文字のブロックに属する
@@ -18,9 +19,6 @@ const EMOJI = new RegExp(
   "\\p{RGI_Emoji}|[\\p{Extended_Pictographic}&&[\\u{1F300}-\\u{1FAFF}\\u2600-\\u27BF\\u2300-\\u23FF\\u2B50-\\u2B55]]",
   "gv",
 );
-
-// Misc Technical（U+2300〜23FF）に含まれるキーボード記号は絵文字ではない。
-const KEYBOARD_SYMBOLS = new Set(["⌘", "⌥", "⎋", "⌫", "⌦", "⏏", "⌅"]);
 
 const reporter: TextlintRuleReporter = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;

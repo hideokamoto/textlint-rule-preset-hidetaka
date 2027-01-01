@@ -42,6 +42,10 @@ describe("no-short-heading", () => {
     expect(await lint(rule, "## 🎉\n")).toHaveLength(0);
   });
 
+  it("no-emoji が対象外にするキーボード記号は、文字として数える", async () => {
+    expect(await lint(rule, "## ⏏操作\n")).toHaveLength(0);
+  });
+
   it("画像だけの見出しは検出しない", async () => {
     expect(await lint(rule, "## ![図](https://example.com/a.png)\n")).toHaveLength(0);
   });
