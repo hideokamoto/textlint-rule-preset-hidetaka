@@ -4,13 +4,13 @@
  * 2 文字の見出しは、目次だけを見ても何についての節かがわからない。
  * 文字数は読者に見える文字で数える。リンクの URL と強調の記号は含めず、インラインコードは中身を数える。
  * 絵文字は数えない（no-emoji が報告する）。絵文字や画像だけの見出しは対象外。
- * 深さ 2〜3 の見出しの「前提」は prh-style-rules が「事前準備」への書き換えとして報告するため、対象外。
+ * 深さ 2〜3 の見出しに装飾なしで書いた「前提」は、prh-style-rules が「事前準備」への書き換えとして報告するため対象外。
  *
  * オプション: `{ maxLength: number }`（既定 2）。この文字数以下の見出しを報告する。
  */
 import type { TxtNode } from "@textlint/ast-node-types";
 import type { TextlintRuleReporter } from "@textlint/types";
-import { maskEmoji } from "../util/heading-text";
+import { removeEmoji } from "../util/heading-text";
 
 type Options = { maxLength?: number };
 
@@ -35,12 +35,13 @@ const reporter: TextlintRuleReporter<Options> = (context, options = {}) => {
         report(node, new RuleError("見出しが空です。内容がわかる見出しを書いてください。"));
         return;
       }
-      const text = maskEmoji(visibleText(node)).trim();
+      const text = removeEmoji(visibleText(node)).trim();
       const length = Array.from(text).length;
       if (length === 0 || length > maxLength) {
         return;
       }
-      if (text === "前提" && (node.depth === 2 || node.depth === 3)) {
+      const isPlainText = first === last && first.type === Syntax.Str;
+      if (text === "前提" && isPlainText && (node.depth === 2 || node.depth === 3)) {
         return;
       }
       report(

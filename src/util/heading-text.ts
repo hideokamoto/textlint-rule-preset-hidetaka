@@ -17,6 +17,11 @@ export function headingSource(node: TxtNode, source: string): string {
   return maskRanges(source, codeRanges(node));
 }
 
+/** 文字列から絵文字シーケンスを取り除く。文字数を数えるときに使う（位置は保たない）。 */
+export function removeEmoji(text: string): string {
+  return text.replace(EMOJI_SEQUENCE, "");
+}
+
 /** 文字列内の絵文字シーケンスを、同じ長さの空白に置き換える。 */
 export function maskEmoji(text: string): string {
   return text.replace(EMOJI_SEQUENCE, (match) => " ".repeat(match.length));

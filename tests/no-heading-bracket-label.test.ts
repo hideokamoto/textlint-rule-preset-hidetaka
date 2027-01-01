@@ -51,6 +51,7 @@ describe("no-heading-bracket-label", () => {
   it("コロンが続くラベルは no-heading-colon-label に任せる", async () => {
     expect(await lint(rule, "## [補足]: 設定の一覧\n")).toHaveLength(0);
     expect(await lint(rule, "## [補足]：設定の一覧\n")).toHaveLength(0);
+    expect(await lint(rule, "## [補足] : 設定の一覧\n")).toHaveLength(0);
   });
 
   it("本文の角括弧は検出しない", async () => {

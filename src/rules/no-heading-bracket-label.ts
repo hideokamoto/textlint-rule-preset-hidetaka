@@ -11,7 +11,7 @@ import type { TextlintRuleReporter } from "@textlint/types";
 
 const LEADING_BRACKET = /^\[[^\]]+\]/;
 const PARTICLE = /^(?:または|から|まで|[をにがはでとのもやへ])/;
-const COLON = /^[:：]/;
+const COLON = /^\s*[:：]/;
 
 const reporter: TextlintRuleReporter = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;

@@ -38,6 +38,7 @@ describe("no-short-heading", () => {
 
   it("絵文字は数えない。絵文字だけの見出しは no-emoji に任せる", async () => {
     expect(await lint(rule, "## 🎉 感想\n")).toHaveLength(1);
+    expect(await lint(rule, "## 感🎉想\n")).toHaveLength(1);
     expect(await lint(rule, "## 🎉\n")).toHaveLength(0);
   });
 
@@ -61,6 +62,9 @@ describe("no-short-heading", () => {
     expect(await lint(rule, "## 前提\n")).toHaveLength(0);
     expect(await lint(rule, "### 前提\n")).toHaveLength(0);
     expect(await lint(rule, "#### 前提\n")).toHaveLength(1);
+    // 強調・コード・リンクの中は prh-style-rules が見出しの「前提」として照合しないため、ここで報告する。
+    expect(await lint(rule, "## **前提**\n")).toHaveLength(1);
+    expect(await lint(rule, "## `前提`\n")).toHaveLength(1);
   });
 
   it("本文の短い段落は検出しない", async () => {
