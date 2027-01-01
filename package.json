@@ -9,6 +9,9 @@
     "japanese"
   ],
   "homepage": "https://github.com/hideokamoto/textlint-rule-preset-hidetaka",
+  "bugs": {
+    "url": "https://github.com/hideokamoto/textlint-rule-preset-hidetaka/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hideokamoto/textlint-rule-preset-hidetaka.git"
@@ -27,7 +30,7 @@
     "NOTICE"
   ],
   "engines": {
-    "node": ">=20.18.0"
+    "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
